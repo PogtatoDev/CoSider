@@ -6,8 +6,12 @@
 #define CS_DRAWITEM_ACTIVE        (1 << 1)
 #define CS_DRAWITEM_ALWAYS_ON_TOP (1 << 2)
 
-#define CS_DRAWITEM_RECT 1
-#define CS_DRAWITEM_SPRITE 0
+#define CS_DRAWITEM_TYPE_RECT   1
+#define CS_DRAWITEM_TYPE_SPRITE 0
+
+#include "utils.h"
+
+typedef int CS_DrawItemID;
 
 typedef struct {
     SDL_FRect rect;
@@ -17,11 +21,11 @@ typedef struct {
         SDL_Texture* sprite;
     };
 
-    int flags;
+    CS_Flags flags;
 
     int type;
     int z_idx;
-    int id;
+    CS_DrawItemID id;
 } CS_DrawItem;
 
 typedef struct {

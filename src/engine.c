@@ -6,12 +6,10 @@
 #include <SDL2/SDL_timer.h>
 #include <stdlib.h>
 
-#include "drawpool.c"
-#include "windowctx.c"
-#include "drawitem.c"
-#include "entity.c"
-#include "utils.c"
-#include "game.c"
+#include "../include/engine.h"
+#include "../include/game.h"
+#include "../include/drawitem.h"
+#include "../include/drawpool.h"
 
 void CS_PollEvents(CS_Game* game) {
     memcpy(game->keys_notnow, game->keys_now, SDL_NUM_SCANCODES);
@@ -58,7 +56,7 @@ void CS_Update(CS_Game* game) {
 
 void CS_finalize_drawing(CS_DrawItem* draw_item, CS_WindowContext* window_ctx) {
     switch (draw_item->type) {
-        case CS_DRAWITEM_RECT: {
+        case CS_DRAWITEM_TYPE_RECT: {
             SDL_Color* c = &(draw_item->rect_color);
 
             SDL_SetRenderDrawColor(
@@ -73,7 +71,7 @@ void CS_finalize_drawing(CS_DrawItem* draw_item, CS_WindowContext* window_ctx) {
             break;
         }
 
-        case CS_DRAWITEM_SPRITE: {
+        case CS_DRAWITEM_TYPE_SPRITE: {
             SDL_RenderCopyF(
                     window_ctx->renderer,
                     draw_item->sprite,

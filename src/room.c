@@ -6,7 +6,7 @@
 #include <ctype.h>
 
 #include "drawpool.c"
-#include "windowctx.c"
+#include <windowctx.h>
 #include "utils.c"
 
 #define FULL_PATH_SIZE 128 + sizeof("assets/tilemap/img/") + sizeof(fuck) + sizeof(line)

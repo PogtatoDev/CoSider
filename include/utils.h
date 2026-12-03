@@ -1,0 +1,28 @@
+#ifndef __CS_UTILS__
+#define __CS_UTILS__
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include "stdlib.h"
+
+#include "windowctx.h"
+
+typedef uint32_t CS_Flags;
+typedef int8_t   CS_Bool;
+
+#define CS_True  1
+#define CS_False 0
+
+void* CS_Alloc(size_t bytes);
+void  CS_Free(void* p);
+
+SDL_Texture* CS_LoadSprite(const char* filename, CS_WindowContext* ctx);
+void CS_FreeSprite(SDL_Texture* sprite);
+
+FILE* CS_OpenFile(const char* filename, const char* modes);
+void CS_CloseFile(FILE* f);
+
+int CS_IsKeyDown   (uint8_t* keys_now, SDL_Scancode key);
+int CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key);
+
+#endif

@@ -1,11 +1,8 @@
 #ifndef __CS_DRAWPOOL__
 #define __CS_DRAWPOOL__
 
-#include <SDL2/SDL_rect.h>
-#include <stdio.h>
-#include <SDL2/SDL.h>
-
-#include "drawitem.c"
+#include "../include/drawitem.h"
+#include "../include/drawpool.h"
 
 int CS_cmp_z_idx(const void* a, const void* b) {
     const CS_DrawItem* item1 = (CS_DrawItem*)a;
@@ -75,7 +72,7 @@ int CS_DrawPoolInsertSprite(
         .y = position.y,
     };
 
-    ctx->draw_pool[idx].type   = CS_DRAWITEM_SPRITE;
+    ctx->draw_pool[idx].type   = CS_DRAWITEM_TYPE_SPRITE;
     ctx->draw_pool[idx].sprite = sprite;
     ctx->draw_pool[idx].rect   = dest_rect;
 
@@ -117,7 +114,7 @@ int CS_DrawPoolInsertRect(
         exit(-1);
     }
 
-    ctx->draw_pool[idx].type       = CS_DRAWITEM_RECT;
+    ctx->draw_pool[idx].type       = CS_DRAWITEM_TYPE_RECT;
     ctx->draw_pool[idx].rect       = *rect;
     ctx->draw_pool[idx].rect_color = color;
 

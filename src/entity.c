@@ -1,27 +1,29 @@
-#ifndef __CS_ENTITY__
-#define __CS_ENTITY__
-
-#include "drawitem.c"
 #include <SDL2/SDL.h>
 
 #define CS_ENTITY_COLLIDING (1 << 1)
 #define CS_ENTITY_NOCLIP    (1 << 2)
 #define CS_ENTITY_ACTIVE    (1 << 3)
 
-#include "drawpool.c"
+#define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
+#define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game
+
+#include <drawpool.h>
 
 typedef struct CS_Game CS_Game;
+typedef int CS_EntityID;
 
 typedef struct CS_EntityBase {
     SDL_FPoint position;
     SDL_FPoint sizeNOTINBYTES;
 
-    int flags;
-    int draw_item_id;
-    int id;
+    CS_Flags flags;
+    CS_DrawItemID draw_item_id;
+    CS_EntityID id;
 
     void (*ready) (struct CS_EntityBase*, CS_Game*);
     void (*update)(struct CS_EntityBase*, CS_Game*, float);
+
+    void* owner;
 } CS_EntityBase;
 
 typedef struct {
@@ -59,6 +61,7 @@ int CS_entity_finalize_creation(
         int flags,
         void (*ready) (struct CS_EntityBase*, CS_Game* game),
         void (*update)(struct CS_EntityBase*, CS_Game*, float),
+        void* owner,
         CS_EntityContext* ctx,
         CS_Game* game
 ) {
@@ -66,10 +69,16 @@ int CS_entity_finalize_creation(
     entity->sizeNOTINBYTES = size;
     entity->flags |= (CS_ENTITY_ACTIVE | flags);
     entity->draw_item_id = draw_item_id;
-    entity->ready = ready;
     entity->update = update;
+    if (owner) {
+        entity->owner = owner;
+    }
+
     ctx->active_entities += 1;
-    entity->ready(entity, game);
+    if (entity->ready) {
+        entity->ready = ready;
+        entity->ready(entity, game);
+    }
 
     int id = entity->id;
     qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_EntityBase), CS_push_inactive);
@@ -89,7 +98,9 @@ int CS_EntityCreate(
         int z_idx,
 
         void (*ready) (struct CS_EntityBase*, CS_Game*),
-        void (*update)(struct CS_EntityBase*, CS_Game*, float)
+        void (*update)(struct CS_EntityBase*, CS_Game*, float),
+
+        void* owner
 ) {
     int idx = -1;
     for (int i = 0; i < entity_ctx->entity_pool_size; i++) {
@@ -119,10 +130,9 @@ int CS_EntityCreate(
             &(entity_ctx->entity_pool[idx]),
             position, (SDL_FPoint) { rect->w, rect->h },
             draw_item_id, entity_flags,
-            ready, update,
+            ready, update, owner,
             entity_ctx, game
     );
-
 }
 
 

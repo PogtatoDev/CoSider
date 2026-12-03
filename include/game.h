@@ -1,14 +1,14 @@
 #ifndef __CS_GAME__
 #define __CS_GAME__
 
-#include "windowctx.c"
-#include "drawitem.c"
-#include "entity.c"
-#include "room.c"
+#include "windowctx.h"
+#include "drawitem.h"
+#include "entity.h"
+#include "room.h"
 
 typedef struct CS_Game {
     CS_WindowContext window_ctx;
-    CS_DrawContext draw_ctx;
+    CS_DrawContext   draw_ctx;
     CS_EntityContext entity_ctx;
 
     CS_TileMapConfig tilemap_cfg;

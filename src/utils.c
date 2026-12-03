@@ -6,10 +6,10 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
-#include "windowctx.c"
+#include <drawpool.h>
 
-#define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
-#define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game
+
+typedef uint32_t CS_Flags;
 
 static inline void* CS_Alloc(size_t bytes) {
     void* p = malloc(bytes);

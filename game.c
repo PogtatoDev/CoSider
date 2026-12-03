@@ -1,22 +1,23 @@
-#ifndef __GAME__
-#define __GAME__
-
 #define __CS_DEBUG__
 
-#include "engine/room.c"
+#include "include/room.h"
 #define WINDOW_W 640
 #define WINDOW_H 480
 
-#include "engine/engine.c"
+#include "include/engine.h"
 
 typedef struct {
-
-
+    int entity_id;
+    int hi;
 } HellHathNoFury;
 
 void test_update(CS_ENTITY_UPDATE_ARGS) {
     base->position.x += 50 * dt;
     base->sizeNOTINBYTES.x -= 500 * dt;
+
+    HellHathNoFury* owner = (HellHathNoFury*)base->owner;
+    owner->hi += 1;
+    printf("%d\n", owner->hi);
 }
 
 void test_ready(CS_ENTITY_READY_ARGS) {
@@ -33,6 +34,8 @@ void game_ready(CS_Game* game) {
     CS_DrawPoolLoadTilemap(tilemap, tileset, &(game->draw_ctx), game->window_ctx.width);
     SDL_Texture* test = CS_LoadSprite("assets/sprite/hi.png", &(game->window_ctx));
 
+    HellHathNoFury* hi = CS_Alloc(sizeof(HellHathNoFury));
+    hi->hi = 4;
     CS_EntityCreate(
             game,
             &(game->entity_ctx),
@@ -41,8 +44,20 @@ void game_ready(CS_Game* game) {
             (SDL_FPoint) { 67, 67 },
             NULL,
             0, 0, 0,
-            test_ready, test_update
+            test_ready, test_update, hi
     );
 }
 
-#endif
+int main(void) {
+    CS_Game* game = malloc(sizeof(CS_Game));
+    game_ready(game);
+
+    while (game->is_open) {
+        CS_Update(game);
+        CS_Draw(game);
+    }
+
+    free(game);
+
+    return 0;
+}
