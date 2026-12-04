@@ -1,14 +1,14 @@
 #ifndef __CS_DRAWPOOL__
 #define __CS_DRAWPOOL__
 
-#include "../include/drawitem.h"
-#include "../include/drawpool.h"
+#include <drawitem.h>
+#include <drawpool.h>
 
 int CS_cmp_z_idx(const void* a, const void* b) {
     const CS_DrawItem* item1 = (CS_DrawItem*)a;
     const CS_DrawItem* item2 = (CS_DrawItem*)b;
 
-    if (!(item1->flags & CS_DRAWITEM_ACTIVE) && !(item1->flags & CS_DRAWITEM_ACTIVE)) return 0;
+    if (!(item1->flags & CS_DRAWITEM_ACTIVE) && !(item2->flags & CS_DRAWITEM_ACTIVE)) return 0;
     if (!(item1->flags & CS_DRAWITEM_ACTIVE)) return 1;
     if (!(item2->flags & CS_DRAWITEM_ACTIVE)) return -1;
 
@@ -133,7 +133,7 @@ int CS_DrawPoolInsertRect(
     return id;
 }
 
-static inline CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, int id) {
+CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, int id) {
     for (int i = 0; i < ctx->draw_pool_size; i++) {
         if (ctx->draw_pool[i].id == id) {
             return &ctx->draw_pool[i];
@@ -143,7 +143,7 @@ static inline CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, int id)
     return NULL;
 }
 
-static inline void CS_DrawPoolClear(CS_DrawContext* ctx) {
+void CS_DrawPoolClear(CS_DrawContext* ctx) {
     for (int i = 0; i < ctx->draw_pool_size; i++) {
         ctx->draw_pool[i].flags &= ~CS_DRAWITEM_ACTIVE;
     }

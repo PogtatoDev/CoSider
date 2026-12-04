@@ -12,6 +12,7 @@
 #include "utils.h"
 
 typedef int CS_DrawItemID;
+typedef uint32_t CS_Flags;
 
 typedef struct {
     SDL_FRect rect;

@@ -7,30 +7,11 @@
 #define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
 #define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game
 
+#include <entity.h>
 #include <drawpool.h>
 
 typedef struct CS_Game CS_Game;
 typedef int CS_EntityID;
-
-typedef struct CS_EntityBase {
-    SDL_FPoint position;
-    SDL_FPoint sizeNOTINBYTES;
-
-    CS_Flags flags;
-    CS_DrawItemID draw_item_id;
-    CS_EntityID id;
-
-    void (*ready) (struct CS_EntityBase*, CS_Game*);
-    void (*update)(struct CS_EntityBase*, CS_Game*, float);
-
-    void* owner;
-} CS_EntityBase;
-
-typedef struct {
-    CS_EntityBase* entity_pool;
-    int entity_pool_size;
-    int active_entities;
-} CS_EntityContext;
 
 int CS_push_inactive(const void* a, const void* b) {
     const CS_EntityBase* item1 = (CS_EntityBase*)a;
@@ -53,12 +34,12 @@ CS_EntityBase* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
     return NULL;
 }
 
-int CS_entity_finalize_creation(
+CS_EntityID CS_entity_finalize_creation(
         CS_EntityBase* entity,
         SDL_FPoint position,
         SDL_FPoint size,
-        int draw_item_id,
-        int flags,
+        CS_DrawItemID draw_item_id,
+        CS_Flags flags,
         void (*ready) (struct CS_EntityBase*, CS_Game* game),
         void (*update)(struct CS_EntityBase*, CS_Game*, float),
         void* owner,
@@ -75,8 +56,9 @@ int CS_entity_finalize_creation(
     }
 
     ctx->active_entities += 1;
+    entity->ready = ready;
+
     if (entity->ready) {
-        entity->ready = ready;
         entity->ready(entity, game);
     }
 
@@ -85,16 +67,20 @@ int CS_entity_finalize_creation(
     return id;
 }
 
-int CS_EntityCreate(
+CS_EntityID CS_EntityCreate(
         CS_Game* game,
+
         CS_EntityContext* entity_ctx,
-        CS_DrawContext* draw_ctx,
+        CS_DrawContext*   draw_ctx,
+
         SDL_Texture* sprite,
+
         SDL_FPoint position,
         SDL_FPoint* size,
 
-        int draw_item_flags,
-        int entity_flags,
+        CS_Flags draw_item_flags,
+        CS_Flags entity_flags,
+
         int z_idx,
 
         void (*ready) (struct CS_EntityBase*, CS_Game*),
@@ -134,6 +120,3 @@ int CS_EntityCreate(
             entity_ctx, game
     );
 }
-
-
-#endif

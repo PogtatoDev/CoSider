@@ -3,9 +3,9 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
-#include "stdlib.h"
+#include <stdlib.h>
 
-#include "windowctx.h"
+#include <windowctx.h>
 
 typedef uint32_t CS_Flags;
 typedef int8_t   CS_Bool;

@@ -5,31 +5,12 @@
 #include <SDL2/SDL_image.h>
 #include <ctype.h>
 
-#include "drawpool.c"
+#include <room.h>
+#include <drawpool.h>
 #include <windowctx.h>
-#include "utils.c"
+#include <utils.h>
 
 #define FULL_PATH_SIZE 128 + sizeof("assets/tilemap/img/") + sizeof(fuck) + sizeof(line)
-
-typedef struct {
-    int count;
-    SDL_Texture** textures;
-} CS_TileSet;
-
-typedef struct {
-    int row_size;
-    int tile_size;
-    int tile_arr_size;
-
-    int* tiles;
-    int* tile_draw_pool_ids;
-} CS_TileMap;
-
-typedef struct {
-    int tile_size;
-    int w;
-    int h;
-} CS_TileMapConfig;
 
 CS_TileSet* CS_CreateTileset(char *filename, CS_WindowContext* window_ctx) {
     FILE* tileset_f = CS_OpenFile(filename, "r");

@@ -2,14 +2,12 @@
 #define __CS_ENGINE__
 
 #include <SDL2/SDL.h>
-#include <SDL2/SDL_scancode.h>
-#include <SDL2/SDL_timer.h>
 #include <stdlib.h>
 
-#include "../include/engine.h"
-#include "../include/game.h"
-#include "../include/drawitem.h"
-#include "../include/drawpool.h"
+#include <engine.h>
+#include <game.h>
+#include <drawitem.h>
+#include <drawpool.h>
 
 void CS_PollEvents(CS_Game* game) {
     memcpy(game->keys_notnow, game->keys_now, SDL_NUM_SCANCODES);
@@ -34,7 +32,7 @@ void CS_Update(CS_Game* game) {
     game->window_ctx.last_now = now;
     if (game->window_ctx.dt > 0.05f) game->window_ctx.dt = 0.05f;
 
-    for (int i = 0; i < game->entity_ctx.entity_pool_size; i++) {
+    for (size_t i = 0; i < game->entity_ctx.active_entities; i++) {
         if (!(game->entity_ctx.entity_pool[i].flags & CS_ENTITY_ACTIVE)) continue;
 
         CS_EntityBase* current_entity = &game->entity_ctx.entity_pool[i];
@@ -130,7 +128,7 @@ void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
     }
 }
 
-void CS_init_entity_ctx(CS_EntityContext* ctx, int pool_size) {
+void CS_init_entity_ctx(CS_EntityContext* ctx, size_t pool_size) {
     ctx->entity_pool_size = pool_size;
     ctx->entity_pool = (CS_EntityBase*)CS_Alloc(sizeof(CS_EntityBase) * ctx->entity_pool_size);
     ctx->active_entities = 0;

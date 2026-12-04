@@ -2,7 +2,9 @@
 #define __CS_DRAWPOOL__
 
 #include <SDL2/SDL.h>
-#include "drawitem.h"
+
+#include <drawitem.h>
+#include <utils.h>
 
 int CS_DrawPoolInsertSprite(
         CS_DrawContext* ctx,
