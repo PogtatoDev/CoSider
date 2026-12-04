@@ -66,7 +66,7 @@ struct Game {
     }
 
     int aaa;
-    char** vvv;
+    char **vvv;
 
     Game(int argc, char **argv) {
         aaa = argc;
@@ -76,7 +76,6 @@ struct Game {
         window.setFramerateLimit(240);
 
         current_tile_n = 0;
-
 
         for (int i = 0; i < board.size(); i++) {
             board[i] = new Cell;
@@ -97,7 +96,6 @@ struct Game {
                 board[i]->label.setString(std::to_string(board[i]->tile_n));
             }
         }
-
 
         for (int i = 0; i < rows.size(); i++) {
             rows[i].setSize({1, WINDOW_H});
@@ -128,7 +126,8 @@ struct Game {
             std::string g;
             std::cin >> g;
 
-            std::ofstream file(std::string("../assets/tilemap/") + g + std::string(".map"));
+            std::ofstream file(std::string("../assets/tilemap/") + g +
+                               std::string(".map"));
             for (int i = 0; i < board.size(); i++) {
                 file << board[i]->tile_n << "\n";
             }

@@ -2,7 +2,7 @@
 #
 # tool macros
 CC             := clang
-CFLAGS         := --shared -lSDL2_image -lSDL2 -Iinclude -fPIC
+CFLAGS         := --shared -lSDL2_image -lSDL2 -Iinclude -fPIC -g -O0
 DBGFLAGS       := -g -O0
 COBJFLAGS      := $(CFLAGS) -c
 
@@ -70,6 +70,14 @@ distclean:
 
 .PHONY: game
 game: $(GAME_TARGET)
+
+$(GAME_TARGET): $(GAME_SRC_NAME) $(TARGET)
+	$(CC) -Iinclude -o $@ $(GAME_SRC_NAME) -L$(BIN_PATH) -lCoSider \
+	    -Wl,-rpath,'$$ORIGIN/bin'
+
+
+.PHONY: game_debug
+game_debug: $(GAME_TARGET)
 
 $(GAME_TARGET): $(GAME_SRC_NAME) $(TARGET)
 	$(CC) -Iinclude -o $@ $(GAME_SRC_NAME) -L$(BIN_PATH) -lCoSider \

@@ -3,8 +3,8 @@
 
 #include <SDL2/SDL.h>
 
-#include <drawitem.h>
-#include <utils.h>
+#include "utils.h"
+#include "drawitem.h"
 
 int CS_DrawPoolInsertSprite(
         CS_DrawContext* ctx,
@@ -12,7 +12,7 @@ int CS_DrawPoolInsertSprite(
         SDL_FPoint position,
         SDL_FPoint* size,
         int z_idx,
-        int flags
+        CS_Flags flags
 );
 
 int CS_DrawPoolInsertRect(
@@ -20,7 +20,7 @@ int CS_DrawPoolInsertRect(
         SDL_FRect* rect,
         SDL_Color color,
         int z_idx,
-        int flags
+        CS_Flags flags
 );
 
 CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, CS_DrawItemID id);

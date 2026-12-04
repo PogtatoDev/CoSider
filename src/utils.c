@@ -1,6 +1,3 @@
-#ifndef __CS_UTILS__
-#define __CS_UTILS__
-
 #include <stdlib.h>
 #include <string.h>
 #include <SDL2/SDL.h>
@@ -9,8 +6,6 @@
 #include <utils.h>
 #include <drawpool.h>
 #include <windowctx.h>
-
-typedef uint32_t CS_Flags;
 
 void* CS_Alloc(size_t bytes) {
     void* p = malloc(bytes);
@@ -53,7 +48,7 @@ void CS_CloseFile(FILE* f) {
     if (f) fclose(f);
 }
 
-int CS_IsKeyDown(uint8_t* keys_now, SDL_Scancode key) {
+CS_Bool CS_IsKeyDown(uint8_t* keys_now, SDL_Scancode key) {
     if (keys_now[key]) {
         return 1;
     }
@@ -61,12 +56,10 @@ int CS_IsKeyDown(uint8_t* keys_now, SDL_Scancode key) {
     return 0;
 }
 
-int CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key) {
+CS_Bool CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key) {
     if (keys_now[key] && !keys_notnow[key]) {
         return 1;
     }
 
     return 0;
 }
-
-#endif

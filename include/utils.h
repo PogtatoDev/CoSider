@@ -5,7 +5,7 @@
 #include <SDL2/SDL_image.h>
 #include <stdlib.h>
 
-#include <windowctx.h>
+#include "windowctx.h"
 
 typedef uint32_t CS_Flags;
 typedef int8_t   CS_Bool;
@@ -22,7 +22,7 @@ void CS_FreeSprite(SDL_Texture* sprite);
 FILE* CS_OpenFile(const char* filename, const char* modes);
 void CS_CloseFile(FILE* f);
 
-int CS_IsKeyDown   (uint8_t* keys_now, SDL_Scancode key);
-int CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key);
+CS_Bool CS_IsKeyDown   (uint8_t* keys_now, SDL_Scancode key);
+CS_Bool CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key);
 
 #endif
