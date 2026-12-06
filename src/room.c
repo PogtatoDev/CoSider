@@ -1,6 +1,3 @@
-#ifndef __ROOM__
-#define __ROOM__
-
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <ctype.h>
@@ -9,8 +6,6 @@
 #include <drawpool.h>
 #include <windowctx.h>
 #include <utils.h>
-
-#define FULL_PATH_SIZE 128 + sizeof("assets/tilemap/img/") + sizeof(fuck) + sizeof(line)
 
 CS_TileSet* CS_CreateTileset(char *filename, CS_WindowContext* window_ctx) {
     FILE* tileset_f = CS_OpenFile(filename, "r");
@@ -37,7 +32,9 @@ CS_TileSet* CS_CreateTileset(char *filename, CS_WindowContext* window_ctx) {
         if (isspace(line[0])) continue;
         line[strcspn(line, "\n")] = 0;
 
-        char full_path[FULL_PATH_SIZE];
+        const int full_path_size = 128 + sizeof("assets/tilemap/img/") + sizeof(fuck) + sizeof(line);
+        char full_path[full_path_size];
+
         snprintf(full_path, sizeof(full_path), "%sassets/tileset/img/%s/%s", window_ctx->base_path, fuck, line);
         printf("%s\n", full_path);
 
@@ -66,8 +63,8 @@ void CS_DestroyTileset(CS_TileSet* tileset) {
         SDL_DestroyTexture(tileset->textures[i]);
     }
 
-    SDL_free(tileset->textures);
-    free(tileset);
+    CS_Free(tileset->textures);
+    CS_Free(tileset);
 }
 
 CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
@@ -105,27 +102,25 @@ void CS_DrawPoolLoadTilemap(
         CS_DrawContext* draw_ctx,
         int window_w
 ) {
-
-    SDL_FPoint tile_size = (SDL_FPoint) { tilemap->tile_size , tilemap->tile_size };
     for (int i = 0; i < tilemap->tile_arr_size; i++) {
-        int x = i % tilemap->row_size;
-        int y = i / tilemap->row_size;
-
-        SDL_FPoint pos = (SDL_FPoint) {
-            tilemap->tile_size * x,
-            tilemap->tile_size * y
+        SDL_FRect dest_rect = (SDL_FRect) {
+            .x = (i % tilemap->row_size)        * tilemap->tile_size,
+            .y = (i / tilemap->row_size) * tilemap->tile_size,
+            .w = tilemap->tile_size,
+            .h = tilemap->tile_size
         };
 
-        int id;
+        tilemap->tile_draw_pool_ids[i] = -1;
+
         if (tilemap->tiles[i]) {
-            id = CS_DrawPoolInsertSprite(
+            tilemap->tile_draw_pool_ids[i] = CS_DrawPoolInsertSprite(
                     draw_ctx,
                     tileset->textures[tilemap->tiles[i]],
-                    pos, &tile_size, 1, 0
+                    &dest_rect,
+                    1, 0
             );
         }
 
-        tilemap->tile_draw_pool_ids[i] = id;
     }
 }
 
@@ -137,10 +132,7 @@ void CS_DestroyTilemap(
         CS_DrawPoolRemove(draw_ctx, tilemap->tile_draw_pool_ids[i]);
     }
 
-    free(tilemap->tiles);
-    free(tilemap->tile_draw_pool_ids);
-    free(tilemap);
+    CS_Free(tilemap->tiles);
+    CS_Free(tilemap->tile_draw_pool_ids);
+    CS_Free(tilemap);
 }
-
-#undef FULL_PATH_SIZE
-#endif

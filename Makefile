@@ -2,7 +2,7 @@
 #
 # tool macros
 CC             := clang
-CFLAGS         := --shared -lSDL2_image -lSDL2 -Iinclude -fPIC -g -O0
+CFLAGS         := --shared -lSDL2_image -lSDL2 -Iinclude -fPIC
 DBGFLAGS       := -g -O0
 COBJFLAGS      := $(CFLAGS) -c
 
@@ -20,7 +20,7 @@ SRC            := $(foreach x, $(SRC_PATH), $(wildcard $(addprefix $(x)/*,.c*)))
 OBJ            := $(addprefix $(OBJ_PATH)/, $(addsuffix .o, $(notdir $(basename $(SRC)))))
 OBJ_DEBUG      := $(addprefix $(DBG_PATH)/, $(addsuffix .o, $(notdir $(basename $(SRC)))))
 
-GAME_SRC_NAME  := game.c
+GAME_SRC_NAME  := example/game.c
 GAME_TARGET    := main.out
 
 # clean files list
@@ -67,18 +67,3 @@ clean:
 distclean:
 	@echo CLEAN $(CLEAN_LIST)
 	@rm -f $(DISTCLEAN_LIST)
-
-.PHONY: game
-game: $(GAME_TARGET)
-
-$(GAME_TARGET): $(GAME_SRC_NAME) $(TARGET)
-	$(CC) -Iinclude -o $@ $(GAME_SRC_NAME) -L$(BIN_PATH) -lCoSider \
-	    -Wl,-rpath,'$$ORIGIN/bin'
-
-
-.PHONY: game_debug
-game_debug: $(GAME_TARGET)
-
-$(GAME_TARGET): $(GAME_SRC_NAME) $(TARGET)
-	$(CC) -Iinclude -o $@ $(GAME_SRC_NAME) -L$(BIN_PATH) -lCoSider \
-	    -Wl,-rpath,'$$ORIGIN/bin'

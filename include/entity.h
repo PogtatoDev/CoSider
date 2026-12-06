@@ -16,8 +16,7 @@ typedef struct CS_Game CS_Game;
 typedef int CS_EntityID;
 
 typedef struct CS_EntityBase {
-    SDL_FPoint position;
-    SDL_FPoint sizeNOTINBYTES;
+    SDL_FRect dest_rect;
 
     CS_Flags      flags;
     CS_DrawItemID draw_item_id;
@@ -42,8 +41,8 @@ CS_EntityID CS_EntityCreate(
         CS_EntityContext* entity_ctx,
         CS_DrawContext* draw_ctx,
         SDL_Texture* sprite,
-        SDL_FPoint position,
-        SDL_FPoint* size,
+
+        SDL_FRect* dest_rect,
 
         CS_Flags draw_item_flags,
         CS_Flags entity_flags,
@@ -55,6 +54,6 @@ CS_EntityID CS_EntityCreate(
         void* owner
 );
 
-void CS_EntityRemove(CS_DrawContext* ctx, CS_DrawItemID);
+void CS_EntityRemove(CS_EntityContext* ctx, CS_DrawItemID);
 
 #endif

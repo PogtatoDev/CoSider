@@ -6,16 +6,15 @@
 #include "utils.h"
 #include "drawitem.h"
 
-int CS_DrawPoolInsertSprite(
+CS_DrawItemID CS_DrawPoolInsertSprite(
         CS_DrawContext* ctx,
         SDL_Texture* sprite,
-        SDL_FPoint position,
-        SDL_FPoint* size,
+        SDL_FRect* dest_rect,
         int z_idx,
         CS_Flags flags
 );
 
-int CS_DrawPoolInsertRect(
+CS_DrawItemID CS_DrawPoolInsertRect(
         CS_DrawContext* ctx,
         SDL_FRect* rect,
         SDL_Color color,
@@ -24,7 +23,7 @@ int CS_DrawPoolInsertRect(
 );
 
 CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, CS_DrawItemID id);
-void         CS_DrawPoolRemove       (CS_DrawContext* ctx, CS_DrawItemID id);
+CS_Bool      CS_DrawPoolRemove       (CS_DrawContext* ctx, CS_DrawItemID id);
 void         CS_DrawPoolClear        (CS_DrawContext* ctx);
 
 #endif

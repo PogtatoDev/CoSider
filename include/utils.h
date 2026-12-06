@@ -25,4 +25,6 @@ void CS_CloseFile(FILE* f);
 CS_Bool CS_IsKeyDown   (uint8_t* keys_now, SDL_Scancode key);
 CS_Bool CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode key);
 
+CS_Bool CS_IsMouseButtonDown(int mouse_state, int button_mask);
+
 #endif

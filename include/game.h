@@ -1,6 +1,7 @@
 #ifndef __CS_GAME__
 #define __CS_GAME__
 
+#include "utils.h"
 #include "windowctx.h"
 #include "drawitem.h"
 #include "entity.h"
@@ -16,7 +17,9 @@ typedef struct CS_Game {
     uint8_t keys_now   [SDL_NUM_SCANCODES];
     uint8_t keys_notnow[SDL_NUM_SCANCODES];
 
-    int is_open;
+    int mouse_state;
+
+    CS_Bool is_open;
 } CS_Game;
 
 #endif

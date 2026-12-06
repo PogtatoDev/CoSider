@@ -1,6 +1,3 @@
-#ifndef __CS_ENGINE__
-#define __CS_ENGINE__
-
 #include <SDL2/SDL.h>
 #include <stdlib.h>
 
@@ -21,7 +18,7 @@ void CS_PollEvents(CS_Game* game) {
     const uint8_t* texas = SDL_GetKeyboardState(NULL);
     memcpy(game->keys_now, texas, SDL_NUM_SCANCODES);
 
-    SDL_GetMouseState(&(game->window_ctx.mouse_pos.x), &(game->window_ctx.mouse_pos.y));
+    game->mouse_state = SDL_GetMouseState(&(game->window_ctx.mouse_pos.x), &(game->window_ctx.mouse_pos.y));
 }
 
 void CS_Update(CS_Game* game) {
@@ -44,10 +41,7 @@ void CS_Update(CS_Game* game) {
         CS_DrawItem* draw_item = CS_DrawPoolGetItemFromID(&(game->draw_ctx), current_entity->draw_item_id);
         if (!(draw_item->flags & CS_DRAWITEM_ACTIVE)) continue;
 
-        draw_item->rect.w = current_entity->sizeNOTINBYTES.x;
-        draw_item->rect.h = current_entity->sizeNOTINBYTES.y;
-        draw_item->rect.x = current_entity->position.x;
-        draw_item->rect.y = current_entity->position.y;
+        draw_item->rect = current_entity->dest_rect;
     }
 }
 
@@ -169,7 +163,7 @@ void CS_InitGame(
         CS_Game* game,
         int width, int height,
         char* title,
-        int draw_pool_size, int entity_pool_size,
+        size_t draw_pool_size, size_t entity_pool_size,
         int tile_size
 ) {
     CS_init_window_ctx(&game->window_ctx, width, height, title);
@@ -185,5 +179,3 @@ void CS_InitGame(
 
     game->is_open = 1;
 }
-
-#endif

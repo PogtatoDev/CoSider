@@ -1,12 +1,5 @@
 #include <SDL2/SDL.h>
 
-#define CS_ENTITY_COLLIDING (1 << 1)
-#define CS_ENTITY_NOCLIP    (1 << 2)
-#define CS_ENTITY_ACTIVE    (1 << 3)
-
-#define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
-#define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game
-
 #include <entity.h>
 #include <drawpool.h>
 
@@ -36,8 +29,7 @@ CS_EntityBase* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
 
 CS_EntityID CS_entity_finalize_creation(
         CS_EntityBase* entity,
-        SDL_FPoint position,
-        SDL_FPoint size,
+        SDL_FRect* dest_rect,
         CS_DrawItemID draw_item_id,
         CS_Flags flags,
         void (*ready) (struct CS_EntityBase*, CS_Game* game),
@@ -46,18 +38,19 @@ CS_EntityID CS_entity_finalize_creation(
         CS_EntityContext* ctx,
         CS_Game* game
 ) {
-    entity->position = position;
-    entity->sizeNOTINBYTES = size;
+    entity->dest_rect = *dest_rect;
+
     entity->flags |= (CS_ENTITY_ACTIVE | flags);
     entity->draw_item_id = draw_item_id;
     entity->update = update;
+
     if (owner) {
         entity->owner = owner;
     }
 
     ctx->active_entities += 1;
-    entity->ready = ready;
 
+    entity->ready = ready;
     if (entity->ready) {
         entity->ready(entity, game);
     }
@@ -75,8 +68,7 @@ CS_EntityID CS_EntityCreate(
 
         SDL_Texture* sprite,
 
-        SDL_FPoint position,
-        SDL_FPoint* size,
+        SDL_FRect* dest_rect,
 
         CS_Flags draw_item_flags,
         CS_Flags entity_flags,
@@ -105,8 +97,7 @@ CS_EntityID CS_EntityCreate(
     int draw_item_id = CS_DrawPoolInsertSprite(
             draw_ctx,
             sprite,
-            position,
-            size,
+            dest_rect,
             z_idx,
             draw_item_flags
     );
@@ -114,9 +105,21 @@ CS_EntityID CS_EntityCreate(
     SDL_FRect* rect = &CS_DrawPoolGetItemFromID(draw_ctx, draw_item_id)->rect;
     return CS_entity_finalize_creation(
             &(entity_ctx->entity_pool[idx]),
-            position, (SDL_FPoint) { rect->w, rect->h },
+            rect,
             draw_item_id, entity_flags,
             ready, update, owner,
             entity_ctx, game
     );
+}
+
+void CS_EntityRemove(CS_EntityContext* ctx, CS_EntityID id) {
+    for (int i = 0; i < ctx->entity_pool_size; i++) {
+        if (ctx->entity_pool[i].id == id) {
+            ctx->entity_pool[i].flags &= ~CS_DRAWITEM_ACTIVE;
+            break;
+        }
+    }
+
+    ctx->active_entities -= 1;
+    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_DrawItem), CS_push_inactive);
 }
