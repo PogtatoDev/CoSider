@@ -1,3 +1,4 @@
+#include "utils.h"
 #define WINDOW_W 640
 #define WINDOW_H 480
 
@@ -34,10 +35,10 @@ void player_update(CS_ENTITY_UPDATE_ARGS) {
 void game_ready(CS_Game* game) {
     CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider test i guess", 256, 64, 20);
 
-    CS_TileSet* tileset = CS_CreateTileset("assets/tileset/hi2.tileset", &(game->window_ctx));
+    SDL_Texture* tileset = CS_LoadSprite("./assets/tileset/tileset.png", &(game->window_ctx));
     CS_TileMap* tilemap = CS_CreateTileMap("assets/tilemap/hi.map", &(game->tilemap_cfg));
 
-    CS_DrawPoolLoadTilemap(tilemap, tileset, &(game->draw_ctx), game->window_ctx.width);
+    CS_DrawPoolLoadTilemap(tilemap, tileset, &(game->draw_ctx));
 
     SDL_Texture* test = CS_LoadSprite("assets/sprite/hi.png", &(game->window_ctx));
     Player* player = CS_Alloc(sizeof(Player));

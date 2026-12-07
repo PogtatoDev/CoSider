@@ -64,6 +64,10 @@ void CS_finalize_drawing(CS_DrawItem* draw_item, CS_WindowContext* window_ctx) {
         }
 
         case CS_DRAWITEM_TYPE_SPRITE: {
+            SDL_FRect* src_rect;
+            if (draw_item->flags & CS_DRAWITEM_HAS_SRC_RECT) src_rect = &draw_item->src_rect;
+            else                                             src_rect = NULL;
+
             SDL_RenderCopyF(
                     window_ctx->renderer,
                     draw_item->sprite,
@@ -170,8 +174,8 @@ void CS_InitGame(
     CS_init_draw_ctx(&game->draw_ctx, draw_pool_size);
     CS_init_entity_ctx(&game->entity_ctx, entity_pool_size);
 
-    game->tilemap_cfg.h = game->window_ctx.width;
-    game->tilemap_cfg.w = game->window_ctx.height;
+    game->tilemap_cfg.w = game->window_ctx.width;
+    game->tilemap_cfg.h = game->window_ctx.height;
     game->tilemap_cfg.tile_size = tile_size;
 
     game->window_ctx.base_path = (char*)CS_Alloc(128 * sizeof(char));

@@ -12,21 +12,21 @@
 #define CELL_N     (COLUMNS * ROWS)
 
 typedef struct {
-    CS_DrawItemID*** cells;
+    CS_DrawItemID** cells;
     CS_TileSet* tileset;
 
     CS_EntityID entity_id;
     int current_tile;
 } CellHandler;
 
-CS_DrawItemID** create_rows(CS_DrawContext* ctx, int window_width) {
-    CS_DrawItemID** rows = CS_Alloc(ROWS * sizeof(CS_DrawItemID*));
+CS_DrawItemID* create_rows(CS_DrawContext* ctx, int window_width) {
+    CS_DrawItemID* rows = CS_Alloc(ROWS * sizeof(CS_DrawItemID));
 
     for (int i = 0; i < ROWS; i++) {
         float y;
 
         if (i < 1) y = 0;
-        else       y = CS_DrawPoolGetItemFromID(ctx, *(rows[i - 1]))->rect.y + CELL_SIZE;
+        else       y = CS_DrawPoolGetItemFromID(ctx, rows[i - 1])->rect.y + CELL_SIZE;
 
         SDL_FRect rect = (SDL_FRect) {
             .x = 0,
@@ -35,21 +35,20 @@ CS_DrawItemID** create_rows(CS_DrawContext* ctx, int window_width) {
             .h = 2
         };
 
-        CS_DrawItemID id = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
-        rows[i] = &CS_DrawPoolGetItemFromID(ctx, id)->id;
+        rows[i] = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
     }
 
     return rows;
 }
 
-CS_DrawItemID** create_columns(CS_DrawContext* ctx, int window_height) {
-    CS_DrawItemID** columns = CS_Alloc(COLUMNS * sizeof(CS_DrawItemID*));
+CS_DrawItemID* create_columns(CS_DrawContext* ctx, int window_height) {
+    CS_DrawItemID* columns = CS_Alloc(COLUMNS * sizeof(CS_DrawItemID));
 
     for (int i = 0; i < COLUMNS; i++) {
         float x;
 
         if (i < 1) x = 0;
-        else       x = CS_DrawPoolGetItemFromID(ctx, *(columns[i - 1]))->rect.x + CELL_SIZE;
+        else       x = CS_DrawPoolGetItemFromID(ctx, columns[i - 1])->rect.x + CELL_SIZE;
 
         SDL_FRect rect = (SDL_FRect) {
             .x = x,
@@ -58,15 +57,14 @@ CS_DrawItemID** create_columns(CS_DrawContext* ctx, int window_height) {
             .h = window_height
         };
 
-        CS_DrawItemID id = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
-        columns[i] = &CS_DrawPoolGetItemFromID(ctx, id)->id;
+        columns[i] = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
     }
 
     return columns;
 }
 
-CS_DrawItemID** create_cells(CS_DrawContext* ctx) {
-    CS_DrawItemID** cells = CS_Alloc(CELL_N * sizeof(CS_DrawItemID*));
+CS_DrawItemID* create_cells(CS_DrawContext* ctx) {
+    CS_DrawItemID* cells = CS_Alloc(CELL_N * sizeof(CS_DrawItemID));
 
     for (int i = 0; i < CELL_N; i++) {
         SDL_FRect rect = (SDL_FRect) {
@@ -76,9 +74,7 @@ CS_DrawItemID** create_cells(CS_DrawContext* ctx) {
             .w = CELL_SIZE
         };
 
-
-        CS_DrawItemID id = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 0 }, -1, 0);
-        cells[i] = &CS_DrawPoolGetItemFromID(ctx, id)->id;
+        cells[i] = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 0 }, -1, 0);
     }
 
     return cells;
@@ -94,7 +90,7 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
     CellHandler* owner = (CellHandler*)base->owner;
 
     int hover_idx = position_to_index(game->window_ctx.mouse_pos);
-    CS_DrawItemID* cell_id = *(owner->cells)[hover_idx];
+    CS_DrawItemID* cell_id = owner->cells[hover_idx];
     CS_DrawItem* cell = CS_DrawPoolGetItemFromID(&(game->draw_ctx), *cell_id);
 
     if (CS_IsMouseButtonDown(game->mouse_state, SDL_BUTTON_LMASK)) {
@@ -121,9 +117,9 @@ int main(int argc, char** argv) {
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
     CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider Level Editor", 2048, 2048, 0);
 
-    CS_DrawItemID** cells   = create_cells  (&(game->draw_ctx));
-    CS_DrawItemID** columns = create_columns(&(game->draw_ctx), game->window_ctx.height);
-    CS_DrawItemID** rows    = create_rows   (&(game->draw_ctx), game->window_ctx.width);
+    CS_DrawItemID* cells   = create_cells  (&(game->draw_ctx));
+    CS_DrawItemID* columns = create_columns(&(game->draw_ctx), game->window_ctx.height);
+    CS_DrawItemID* rows    = create_rows   (&(game->draw_ctx), game->window_ctx.width);
 
     CellHandler* cell_handler = CS_Alloc(sizeof(CellHandler));
     cell_handler->cells = &cells;

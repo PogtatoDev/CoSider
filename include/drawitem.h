@@ -5,6 +5,7 @@
 
 #define CS_DRAWITEM_ACTIVE        (1 << 1)
 #define CS_DRAWITEM_ALWAYS_ON_TOP (1 << 2)
+#define CS_DRAWITEM_HAS_SRC_RECT  (1 << 3)
 
 #define CS_DRAWITEM_TYPE_RECT   1
 #define CS_DRAWITEM_TYPE_SPRITE 0
@@ -16,6 +17,7 @@ typedef uint32_t CS_Flags;
 
 typedef struct {
     SDL_FRect rect;
+    SDL_FRect src_rect;
 
     union {
         SDL_Color rect_color;

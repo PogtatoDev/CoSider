@@ -97,6 +97,7 @@ CS_EntityID CS_EntityCreate(
     int draw_item_id = CS_DrawPoolInsertSprite(
             draw_ctx,
             sprite,
+            NULL,
             dest_rect,
             z_idx,
             draw_item_flags

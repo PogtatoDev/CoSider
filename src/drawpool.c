@@ -56,6 +56,7 @@ int CS_find_empty_slot(CS_DrawContext* ctx) {
 CS_DrawItemID CS_DrawPoolInsertSprite(
         CS_DrawContext* ctx,
         SDL_Texture* sprite,
+        SDL_FRect* src_rect,
         SDL_FRect* dest_rect,
         int z_idx,
         CS_Flags flags
@@ -81,8 +82,13 @@ CS_DrawItemID CS_DrawPoolInsertSprite(
         }
     }
 
-    ctx->draw_pool[idx].type   = CS_DRAWITEM_TYPE_SPRITE;
-    ctx->draw_pool[idx].sprite = sprite;
+    if (src_rect) {
+        ctx->draw_pool[idx].src_rect = *src_rect;
+        ctx->draw_pool[idx].flags |= CS_DRAWITEM_HAS_SRC_RECT;
+    }
+
+    ctx->draw_pool[idx].type     = CS_DRAWITEM_TYPE_SPRITE;
+    ctx->draw_pool[idx].sprite   = sprite;
 
     return CS_draw_pool_finalize_insertion(ctx, z_idx, idx, flags);
 }
@@ -112,6 +118,7 @@ CS_DrawItem* CS_DrawPoolGetItemFromID(CS_DrawContext* ctx, int id) {
 
     return NULL;
 }
+
 
 
 CS_Bool CS_DrawPoolRemove(
