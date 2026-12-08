@@ -17,7 +17,7 @@ typedef uint32_t CS_Flags;
 
 typedef struct {
     SDL_FRect rect;
-    SDL_FRect src_rect;
+    SDL_Rect src_rect;
 
     union {
         SDL_Color rect_color;

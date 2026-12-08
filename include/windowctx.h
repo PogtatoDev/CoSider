@@ -15,6 +15,7 @@ typedef struct {
     int width;
     int height;
 
+    int target_fps;
     float dt;
     uint64_t last_now;
 } CS_WindowContext;

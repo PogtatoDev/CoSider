@@ -43,6 +43,14 @@ void CS_Update(CS_Game* game) {
 
         draw_item->rect = current_entity->dest_rect;
     }
+
+    float elapsed =
+        (float)(SDL_GetPerformanceCounter() - now) /
+        (float)SDL_GetPerformanceFrequency();
+
+    if (elapsed < 1.0 / game->window_ctx.target_fps) {
+        SDL_Delay((1.0 / game->window_ctx.target_fps - elapsed) * 1000);
+    }
 }
 
 
@@ -64,14 +72,14 @@ void CS_finalize_drawing(CS_DrawItem* draw_item, CS_WindowContext* window_ctx) {
         }
 
         case CS_DRAWITEM_TYPE_SPRITE: {
-            SDL_FRect* src_rect;
+            SDL_Rect* src_rect;
             if (draw_item->flags & CS_DRAWITEM_HAS_SRC_RECT) src_rect = &draw_item->src_rect;
             else                                             src_rect = NULL;
 
             SDL_RenderCopyF(
                     window_ctx->renderer,
                     draw_item->sprite,
-                    NULL,
+                    src_rect,
                     &(draw_item->rect)
             );
             break;
@@ -152,7 +160,7 @@ void CS_init_window_ctx(CS_WindowContext* ctx, int width, int height, char* titl
             SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
     );
 
-    ctx->renderer = SDL_CreateRenderer(ctx->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    ctx->renderer = SDL_CreateRenderer(ctx->window, -1, SDL_RENDERER_ACCELERATED);
 
     ctx->height = height;
     ctx->width = width;
@@ -168,7 +176,7 @@ void CS_InitGame(
         int width, int height,
         char* title,
         size_t draw_pool_size, size_t entity_pool_size,
-        int tile_size
+        int tile_size, int target_fps
 ) {
     CS_init_window_ctx(&game->window_ctx, width, height, title);
     CS_init_draw_ctx(&game->draw_ctx, draw_pool_size);
@@ -182,4 +190,8 @@ void CS_InitGame(
     strncpy(game->window_ctx.base_path, SDL_GetBasePath(), 128);
 
     game->is_open = 1;
+}
+
+void CS_SetTargetFPS(CS_Game* game, int target_fps) {
+    game->window_ctx.target_fps = target_fps;
 }

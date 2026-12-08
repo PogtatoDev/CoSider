@@ -83,9 +83,9 @@ void CS_DrawPoolLoadTilemap(
         };
 
         if (tilemap->tiles[i]) {
-            SDL_FRect src_rect = (SDL_FRect) {
-                .x =      (((tilemap->tiles[i] - 1) % (w / tilemap->tile_size)) * tilemap->tile_size),
-                .y = (int)(((tilemap->tiles[i] - 1) / (w / tilemap->tile_size)) * tilemap->tile_size),
+            SDL_Rect src_rect = (SDL_Rect) {
+                .x = (((tilemap->tiles[i] - 1) % (w / tilemap->tile_size)) * tilemap->tile_size),
+                .y = (((tilemap->tiles[i] - 1) / (w / tilemap->tile_size)) * tilemap->tile_size),
                 .w = tilemap->tile_size,
                 .h = tilemap->tile_size,
             };

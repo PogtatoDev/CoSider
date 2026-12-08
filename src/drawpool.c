@@ -56,7 +56,7 @@ int CS_find_empty_slot(CS_DrawContext* ctx) {
 CS_DrawItemID CS_DrawPoolInsertSprite(
         CS_DrawContext* ctx,
         SDL_Texture* sprite,
-        SDL_FRect* src_rect,
+        SDL_Rect* src_rect,
         SDL_FRect* dest_rect,
         int z_idx,
         CS_Flags flags

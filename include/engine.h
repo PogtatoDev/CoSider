@@ -13,7 +13,9 @@ void CS_InitGame(
         int width, int height,
         char* title,
         size_t draw_pool_size, size_t entity_pool_size,
-        int tile_size
+        int tile_size, int target_fps
 );
+
+void CS_SetTargetFPS(CS_Game* game, int target_fps);
 
 #endif
