@@ -109,21 +109,41 @@ SDL_Rect get_src_rect_from_n(int n, int tileset_width) {
 Cell* create_cells(CS_DrawContext* ctx, SDL_Texture* tileset, CS_TileMap* tilemap, int tileset_width) {
     Cell* cells = CS_Alloc(CELL_N * sizeof(Cell));
 
-    for (int i = 0; i < CELL_N; i++) {
-        SDL_FRect dest_rect = (SDL_FRect) {
-            .x =      (i % COLUMNS) * CELL_SIZE,
-            .y = (int)(i / COLUMNS) * CELL_SIZE,
-            .w = CELL_SIZE,
-            .h = CELL_SIZE
-        };
+    if (tilemap == NULL) {
+        for (int i = 0; i < CELL_N; i++) {
+            SDL_FRect dest_rect = (SDL_FRect) {
+                .x =      (i % COLUMNS) * CELL_SIZE,
+                .y = (int)(i / COLUMNS) * CELL_SIZE,
+                .w = CELL_SIZE,
+                .h = CELL_SIZE
+            };
 
-        SDL_Rect src_rect = get_src_rect_from_n(tilemap->tiles[i], tileset_width);
-        cells[i].n  = tilemap->tiles[i];
+            SDL_Rect src_rect = (SDL_Rect) {
+                .x = 0, .y = 0,
+                .w = CELL_SIZE, .h = CELL_SIZE
+            };
 
-        cells[i].id = CS_DrawPoolInsertSprite(ctx, tileset, &src_rect, &dest_rect, 1, 0);
+
+            cells[i].n  = 0;
+            cells[i].id = CS_DrawPoolInsertSprite(ctx, tileset, &src_rect, &dest_rect, 1, 0);
+        }
+    } else {
+        for (int i = 0; i < CELL_N; i++) {
+            SDL_FRect dest_rect = (SDL_FRect) {
+                .x =      (i % COLUMNS) * CELL_SIZE,
+                .y = (int)(i / COLUMNS) * CELL_SIZE,
+                .w = CELL_SIZE,
+                .h = CELL_SIZE
+            };
+
+            SDL_Rect src_rect = get_src_rect_from_n(tilemap->tiles[i], tileset_width);
+            cells[i].n  = tilemap->tiles[i];
+
+            cells[i].id = CS_DrawPoolInsertSprite(ctx, tileset, &src_rect, &dest_rect, 1, 0);
+        }
+
+        CS_DestroyTilemap(tilemap, ctx);
     }
-
-    CS_DestroyTilemap(tilemap, ctx);
 
     return cells;
 }
@@ -138,27 +158,14 @@ void load_file(CellHandler* state) {
 }
 
 void save_to_file(CellHandler* state) {
-    char** buffer = CS_Alloc(sizeof(char*) * CELL_N);
-    for (int i = 0; i < CELL_N; i++) {
-        buffer[i] = CS_Alloc(5 * sizeof(char));
-        snprintf(buffer[i], 5, "%d-", state->cells[i].n);
-        printf("%s\n", buffer[i]);
+    fprintf(state->output_file, "%d", state->cells[0].n);
+    for (int i = 1; i < CELL_N; i++) {
+        fputc('-', state->output_file);
+        if (i % COLUMNS == 0) fputc('\n', state->output_file);
+        fprintf(state->output_file, "%d", state->cells[i].n);
     }
 
-    char* superbuffer = CS_Alloc(5 * sizeof(char) * CELL_N);
-    for (int i = 0; i < 5 * CELL_N; i++) {
-
-    }
-
-
-    fprintf(state->output_file, "%d-", );
     fflush(state->output_file);
-
-    for (int i = 0; i < CELL_N; i++) {
-        CS_Free(buffer[i]);
-    }
-
-    CS_Free(buffer);
 }
 
 void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
@@ -196,13 +203,22 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 5) {
+    if (argc != 6) {
         printf("usage: %s <tileset file> <tilemap file> <tile size> <columns> <rows>\n", argv[0]);
         exit(1);
     }
 
+    CELL_SIZE = atoi(argv[3]);
+    COLUMNS   = atoi(argv[4]);
+    ROWS      = atoi(argv[5]);
+
+    WINDOW_W = COLUMNS * CELL_SIZE;
+    WINDOW_H = ROWS    * CELL_SIZE;
+
+    CELL_N   = COLUMNS * ROWS;
+
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
-    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider Level Editor", CELL_N + 1024, 256, 0, 144);
+    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider Level Editor", CELL_N + 1024, 256, 1, 144);
     CS_SetTargetFPS(game, 144);
 
     SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
@@ -214,15 +230,6 @@ int main(int argc, char** argv) {
     } else {
         tilemap = CS_CreateTileMap(argv[2], &(game->tilemap_cfg));
     }
-
-    CELL_SIZE = atoi(argv[3]);
-    COLUMNS   = atoi(argv[4]);
-    ROWS      = atoi(argv[5]);
-
-    WINDOW_W = COLUMNS * CELL_SIZE;
-    WINDOW_H = ROWS    * CELL_SIZE;
-
-    CELL_N   = COLUMNS * ROWS;
 
     int w;
     SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);
@@ -241,8 +248,8 @@ int main(int argc, char** argv) {
             NULL, cell_handler_update, cell_handler
     );
     cell_handler->tileset_width = w;
-
-    cell_handler->tile_display = CS_EntityCreate(
+    cell_handler->output_file   = output_file;
+    cell_handler->tile_display  = CS_EntityCreate(
             game,
             &(game->entity_ctx),
             &(game->draw_ctx),
