@@ -3,9 +3,8 @@
 
 #include <SDL2/SDL.h>
 
-#define CS_ENTITY_COLLIDING (1 << 1)
-#define CS_ENTITY_NOCLIP    (1 << 2)
-#define CS_ENTITY_ACTIVE    (1 << 3)
+#define CS_ENTITY_ACTIVE        (1 << 1)
+#define CS_ENTITY_HAS_COLLISION (1 << 2)
 
 #define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
 #define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game

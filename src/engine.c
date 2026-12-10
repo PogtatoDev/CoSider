@@ -34,6 +34,10 @@ void CS_Update(CS_Game* game) {
 
         CS_EntityBase* current_entity = &game->entity_ctx.entity_pool[i];
 
+        if (current_entity->flags & CS_ENTITY_HAS_COLLISION) {
+
+        }
+
         if (current_entity->update) {
             current_entity->update(current_entity, game, game->window_ctx.dt);
         }
@@ -185,6 +189,7 @@ void CS_InitGame(
     game->tilemap_cfg.w = game->window_ctx.width;
     game->tilemap_cfg.h = game->window_ctx.height;
     game->tilemap_cfg.tile_size = tile_size;
+    game->window_ctx.target_fps = target_fps;
 
     game->window_ctx.base_path = (char*)CS_Alloc(128 * sizeof(char));
     strncpy(game->window_ctx.base_path, SDL_GetBasePath(), 128);

@@ -33,7 +33,8 @@ void player_update(CS_ENTITY_UPDATE_ARGS) {
 
 
 void game_ready(CS_Game* game) {
-    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider test i guess", 256, 64, 20);
+    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider test i guess", 256, 64, 20, 0);
+    CS_SetTargetFPS(game, 144);
 
     SDL_Texture* tileset = CS_LoadSprite("./assets/tileset/tileset.png", &(game->window_ctx));
     CS_TileMap* tilemap = CS_CreateTileMap("assets/tilemap/hi.map", &(game->tilemap_cfg));

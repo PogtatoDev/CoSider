@@ -20,6 +20,11 @@ typedef struct {
     int h;
 } CS_TileMapConfig;
 
+typedef struct {
+    CS_TileMap tilemap;
+    CS_Bool* collision_map;
+} CS_Room;
+
 CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg);
 void CS_DestroyTilemap(CS_TileMap* tilemap, CS_DrawContext* draw_ctx);
 

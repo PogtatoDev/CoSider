@@ -3,37 +3,49 @@
 
 #include <room.h>
 #include <drawpool.h>
+#include <stdio.h>
 #include <windowctx.h>
 #include <utils.h>
 
 #define CS_TILEMAP_SEPERATOR '-'
 
-CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
-    FILE* tilemap_file = CS_OpenFile(filename, "r");
+#define CS_HEADER_TILEMAP   "TILEMAP:"
+#define CS_HEADER_COLLISION "COLLISION:"
+#define CS_HEADER_ENTITY    "ENTITY:"
+#define CS_HEADER_DRAWITEM  "DRAWITEM:"
 
-    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
-    int* tiles = CS_Alloc(sizeof(int) * tile_arr_size);
+void CS_get_header(FILE* file, char* header) {
+    char buffer[256];
+    rewind(file);
 
+    while (fgets(buffer, 256, file)) {
+        buffer[strcspn(buffer, "\n")] = '\0';
+
+        if (strcmp(buffer, header) == 0) break;
+    }
+}
+
+void CS_read_file(FILE* file, int* output_arr, int arr_size) {
     int buffer_idx = 0;
     int tile_idx   = 0;
 
     char buffer[4];
     int c;
-    while ((c = fgetc(tilemap_file)) != EOF) {
+    while ((c = fgetc(file)) != EOF && tile_idx < arr_size) {
         if (buffer_idx > (sizeof(buffer) / sizeof(buffer[0])) - 1) {
             printf("Do you really need a tileset with over 999 tiles man\n");
             exit(1);
         }
 
         if ((char)c == CS_TILEMAP_SEPERATOR) {
-            if (tile_idx > tile_arr_size) {
+            if (tile_idx > arr_size) {
                 printf("woah pal\n");
                 exit(1);
             }
 
             buffer[buffer_idx] = 0;
 
-            tiles[tile_idx] = atoi(buffer);
+            output_arr[tile_idx] = atoi(buffer);
             tile_idx++;
 
             memset(buffer, 0, sizeof(buffer));
@@ -45,6 +57,16 @@ CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
         buffer[buffer_idx] = c;
         buffer_idx++;
     }
+}
+
+CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
+    FILE* tilemap_file = CS_OpenFile(filename, "r");
+    CS_get_header(tilemap_file, CS_HEADER_TILEMAP);
+
+    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+    int* tiles = CS_Alloc(sizeof(int) * tile_arr_size);
+
+    CS_read_file(tilemap_file, tiles, tile_arr_size);
 
     CS_CloseFile(tilemap_file);
 
@@ -56,6 +78,19 @@ CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
     tilemap->tile_draw_pool_ids = CS_Alloc(sizeof(int) * tilemap->tile_arr_size);
 
     return tilemap;
+}
+
+void CS_DestroyTilemap(
+        CS_TileMap* tilemap,
+        CS_DrawContext* draw_ctx
+) {
+    for (int i = 0; i < tilemap->tile_arr_size; i++) {
+        CS_DrawPoolRemove(draw_ctx, tilemap->tile_draw_pool_ids[i]);
+    }
+
+    CS_Free(tilemap->tiles);
+    CS_Free(tilemap->tile_draw_pool_ids);
+    CS_Free(tilemap);
 }
 
 void CS_DrawPoolLoadTilemap(
@@ -101,15 +136,16 @@ void CS_DrawPoolLoadTilemap(
     }
 }
 
-void CS_DestroyTilemap(
-        CS_TileMap* tilemap,
-        CS_DrawContext* draw_ctx
-) {
-    for (int i = 0; i < tilemap->tile_arr_size; i++) {
-        CS_DrawPoolRemove(draw_ctx, tilemap->tile_draw_pool_ids[i]);
-    }
+int* CS_CreateCollisionMap(char* filename, CS_TileMapConfig* cfg) {
+    int tile_arr_size    = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+    int* collisions      = CS_Alloc(tile_arr_size * sizeof(int));
+    FILE* collision_file = CS_OpenFile(filename, "r");
 
-    CS_Free(tilemap->tiles);
-    CS_Free(tilemap->tile_draw_pool_ids);
-    CS_Free(tilemap);
+    CS_get_header(collision_file, CS_HEADER_COLLISION);
+    CS_read_file(collision_file, collisions, tile_arr_size);
+
+    CS_CloseFile(collision_file);
+
+    return collisions;
 }
+
