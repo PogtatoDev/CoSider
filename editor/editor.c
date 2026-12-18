@@ -122,7 +122,7 @@ SDL_Rect get_src_rect_from_n(int n, int tileset_width) {
     return output;
 }
 
-Cell* load_file(char* filename) {
+Cell* load_file(filename) {
     Cell* cells = CS_Alloc(TILE_N * sizeof(Cell));
     CS_TileMap* tilemap = CS_CreateTileMap(filename, &(CS_TileMapConfig) { 1, 0, 0 } );
 
@@ -254,9 +254,9 @@ int main(int argc, char** argv) {
 
     if (output_file == NULL) {
         output_file = CS_OpenFile(argv[2], "w+");
-    } else {
-        tilemap = CS_CreateTileMap(argv[2], &(game->tilemap_cfg));
     }
+
+    tilemap = CS_CreateTileMap(argv[2], &(game->tilemap_cfg));
 
     int w;
     SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);

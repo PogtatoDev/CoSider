@@ -22,7 +22,11 @@ typedef struct {
 
 typedef struct {
     CS_TileMap tilemap;
+
     int* collision_map;
+    int* entity_templates;
+
+    char** draw_item_paths;
 } CS_Room;
 
 CS_TileMap* CS_CreateTileMap(FILE* room_file, CS_TileMapConfig* cfg);
@@ -35,6 +39,5 @@ void CS_DrawPoolLoadTilemap(
         SDL_Texture* tileset,
         CS_DrawContext* draw_ctx
 );
-
 
 #endif
