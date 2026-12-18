@@ -22,16 +22,19 @@ typedef struct {
 
 typedef struct {
     CS_TileMap tilemap;
-    CS_Bool* collision_map;
+    int* collision_map;
 } CS_Room;
 
-CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg);
-void CS_DestroyTilemap(CS_TileMap* tilemap, CS_DrawContext* draw_ctx);
+CS_TileMap* CS_CreateTileMap(FILE* room_file, CS_TileMapConfig* cfg);
+void CS_DestroyTileMap(CS_TileMap* tilemap, CS_DrawContext* draw_ctx);
+
+int* CS_CreateCollisionMap(FILE* room_file, CS_TileMapConfig* cfg);
 
 void CS_DrawPoolLoadTilemap(
         CS_TileMap* tilemap,
         SDL_Texture* tileset,
         CS_DrawContext* draw_ctx
 );
+
 
 #endif

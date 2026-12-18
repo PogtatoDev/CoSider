@@ -32,14 +32,14 @@ void CS_Update(CS_Game* game) {
     for (size_t i = 0; i < game->entity_ctx.active_entities; i++) {
         if (!(game->entity_ctx.entity_pool[i].flags & CS_ENTITY_ACTIVE)) continue;
 
-        CS_EntityBase* current_entity = &game->entity_ctx.entity_pool[i];
+        CS_Entity* current_entity = &game->entity_ctx.entity_pool[i];
 
         if (current_entity->flags & CS_ENTITY_HAS_COLLISION) {
 
         }
 
-        if (current_entity->update) {
-            current_entity->update(current_entity, game, game->window_ctx.dt);
+        if (current_entity->update_func) {
+            current_entity->update_func(current_entity, game, game->window_ctx.dt);
         }
 
         CS_DrawItem* draw_item = CS_DrawPoolGetItemFromID(&(game->draw_ctx), current_entity->draw_item_id);
@@ -140,7 +140,7 @@ void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
 
 void CS_init_entity_ctx(CS_EntityContext* ctx, size_t pool_size) {
     ctx->entity_pool_size = pool_size;
-    ctx->entity_pool = (CS_EntityBase*)CS_Alloc(sizeof(CS_EntityBase) * ctx->entity_pool_size);
+    ctx->entity_pool = (CS_Entity*)CS_Alloc(sizeof(CS_Entity) * ctx->entity_pool_size);
     ctx->active_entities = 0;
 
     for (int i = 0; i < ctx->entity_pool_size; i++) {

@@ -13,6 +13,8 @@ typedef int8_t   CS_Bool;
 #define CS_True  1
 #define CS_False 0
 
+#define CS_FLAGS_NONE 0
+
 void* CS_Alloc(size_t bytes);
 void  CS_Free(void* p);
 

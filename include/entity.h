@@ -12,43 +12,53 @@
 #include "drawitem.h"
 
 typedef struct CS_Game CS_Game;
+typedef struct CS_Entity CS_Entity;
 typedef int CS_EntityID;
 
-typedef struct CS_EntityBase {
+typedef void (*CS_ReadyFn) (CS_Entity*, CS_Game*);
+typedef void (*CS_UpdateFn)(CS_Entity*, CS_Game*, float);
+
+typedef struct CS_Entity {
     SDL_FRect dest_rect;
+    SDL_FRect hitbox;
 
     CS_Flags      flags;
     CS_DrawItemID draw_item_id;
     CS_EntityID   id;
 
-    void (*ready) (struct CS_EntityBase*, CS_Game*);
-    void (*update)(struct CS_EntityBase*, CS_Game*, float);
+    CS_ReadyFn  ready_func;
+    CS_UpdateFn update_func;
 
     void* owner;
-} CS_EntityBase;
+} CS_Entity;
 
 typedef struct {
-    CS_EntityBase* entity_pool;
+    CS_Entity*     entity_pool;
     size_t         entity_pool_size;
     int            active_entities;
 } CS_EntityContext;
 
-CS_EntityBase* CS_EntityGetFromID(CS_EntityContext* ctx, CS_EntityID id);
+typedef struct {
+    CS_ReadyFn   ready_func;
+    CS_UpdateFn  update_func;
+    SDL_Texture* sprite;
+
+    CS_Flags flags;
+} CS_EntityTemplate;
+
+CS_Entity* CS_EntityGetFromID(CS_EntityContext* ctx, CS_EntityID id);
 
 CS_EntityID CS_EntityCreate(
         CS_Game* game,
         CS_EntityContext* entity_ctx,
         CS_DrawContext* draw_ctx,
-        SDL_Texture* sprite,
 
         SDL_FRect* dest_rect,
 
         CS_Flags draw_item_flags,
-        CS_Flags entity_flags,
         int z_idx,
 
-        void (*ready) (struct CS_EntityBase*, CS_Game*),
-        void (*update)(struct CS_EntityBase*, CS_Game*, float),
+        CS_EntityTemplate template,
 
         void* owner
 );

@@ -7,8 +7,8 @@ typedef struct CS_Game CS_Game;
 typedef int CS_EntityID;
 
 int CS_push_inactive(const void* a, const void* b) {
-    const CS_EntityBase* item1 = (CS_EntityBase*)a;
-    const CS_EntityBase* item2 = (CS_EntityBase*)b;
+    const CS_Entity* item1 = (CS_Entity*)a;
+    const CS_Entity* item2 = (CS_Entity*)b;
 
     if (!(item1->flags & CS_ENTITY_ACTIVE) && !(item2->flags & CS_ENTITY_ACTIVE)) return 0;
     if (!(item1->flags & CS_ENTITY_ACTIVE)) return 1;
@@ -17,7 +17,7 @@ int CS_push_inactive(const void* a, const void* b) {
     return (item1->id - item2->id);
 }
 
-CS_EntityBase* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
+CS_Entity* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
     for (int i = 0; i < ctx->active_entities; i++) {
         if (ctx->entity_pool[i].id == id) {
             return &(ctx->entity_pool[i]);
@@ -28,17 +28,18 @@ CS_EntityBase* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
 }
 
 CS_EntityID CS_entity_finalize_creation(
-        CS_EntityBase* entity,
+        CS_Entity* entity,
         SDL_FRect* dest_rect,
         CS_DrawItemID draw_item_id,
         CS_Flags flags,
-        void (*ready) (struct CS_EntityBase*, CS_Game* game),
-        void (*update)(struct CS_EntityBase*, CS_Game*, float),
+        void (*ready) (struct CS_Entity*, CS_Game* game),
+        void (*update)(struct CS_Entity*, CS_Game*, float),
         void* owner,
         CS_EntityContext* ctx,
         CS_Game* game
 ) {
     entity->dest_rect = *dest_rect;
+    entity->hitbox    = *dest_rect;
 
     entity->flags |= (CS_ENTITY_ACTIVE | flags);
     entity->draw_item_id = draw_item_id;
@@ -56,7 +57,7 @@ CS_EntityID CS_entity_finalize_creation(
     }
 
     int id = entity->id;
-    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_EntityBase), CS_push_inactive);
+    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
     return id;
 }
 
@@ -75,8 +76,8 @@ CS_EntityID CS_EntityCreate(
 
         int z_idx,
 
-        void (*ready) (struct CS_EntityBase*, CS_Game*),
-        void (*update)(struct CS_EntityBase*, CS_Game*, float),
+        void (*ready) (struct CS_Entity*, CS_Game*),
+        void (*update)(struct CS_Entity*, CS_Game*, float),
 
         void* owner
 ) {
@@ -116,11 +117,11 @@ CS_EntityID CS_EntityCreate(
 void CS_EntityRemove(CS_EntityContext* ctx, CS_EntityID id) {
     for (int i = 0; i < ctx->entity_pool_size; i++) {
         if (ctx->entity_pool[i].id == id) {
-            ctx->entity_pool[i].flags &= ~CS_DRAWITEM_ACTIVE;
+            ctx->entity_pool[i].flags &= ~CS_ENTITY_ACTIVE;
             break;
         }
     }
 
     ctx->active_entities -= 1;
-    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_DrawItem), CS_push_inactive);
+    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
 }

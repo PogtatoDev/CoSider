@@ -1,3 +1,5 @@
+#include "drawitem.h"
+#include "entity.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
@@ -15,9 +17,9 @@
 #define CS_HEADER_DRAWITEM  "DRAWITEM:"
 
 void CS_get_header(FILE* file, char* header) {
-    char buffer[256];
     rewind(file);
 
+    char buffer[256];
     while (fgets(buffer, 256, file)) {
         buffer[strcspn(buffer, "\n")] = '\0';
 
@@ -59,16 +61,15 @@ void CS_read_file(FILE* file, int* output_arr, int arr_size) {
     }
 }
 
-CS_TileMap* CS_CreateTileMap(char* filename, CS_TileMapConfig* cfg) {
-    FILE* tilemap_file = CS_OpenFile(filename, "r");
-    CS_get_header(tilemap_file, CS_HEADER_TILEMAP);
+CS_TileMap* CS_CreateTileMap(FILE* room_file, CS_TileMapConfig* cfg) {
+    CS_get_header(room_file, CS_HEADER_TILEMAP);
 
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
     int* tiles = CS_Alloc(sizeof(int) * tile_arr_size);
 
-    CS_read_file(tilemap_file, tiles, tile_arr_size);
+    CS_read_file(room_file, tiles, tile_arr_size);
 
-    CS_CloseFile(tilemap_file);
+    CS_CloseFile(room_file);
 
     CS_TileMap* tilemap = CS_Alloc(sizeof(CS_TileMap));
     tilemap->row_size = cfg->w / cfg->tile_size;
@@ -136,16 +137,92 @@ void CS_DrawPoolLoadTilemap(
     }
 }
 
-int* CS_CreateCollisionMap(char* filename, CS_TileMapConfig* cfg) {
+int* CS_CreateCollisionMap(FILE* room_file, CS_TileMapConfig* cfg) {
     int tile_arr_size    = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
     int* collisions      = CS_Alloc(tile_arr_size * sizeof(int));
-    FILE* collision_file = CS_OpenFile(filename, "r");
 
-    CS_get_header(collision_file, CS_HEADER_COLLISION);
-    CS_read_file(collision_file, collisions, tile_arr_size);
-
-    CS_CloseFile(collision_file);
+    CS_get_header(room_file, CS_HEADER_COLLISION);
+    CS_read_file(room_file, collisions, tile_arr_size);
 
     return collisions;
 }
 
+void CS_load_drawitems_from_room(
+        CS_DrawContext* draw_ctx,
+        FILE* room_file,
+        CS_TileMapConfig* cfg
+) {
+    CS_get_header(room_file, CS_HEADER_DRAWITEM);
+
+    CS_DrawPoolInsertSprite(draw_ctx, 
+}
+
+
+void CS_load_entities_from_room(
+        CS_Game* game,
+        CS_DrawContext*   draw_ctx,
+        CS_EntityContext* entity_ctx,
+
+        FILE* room_file,
+        CS_TileMapConfig* cfg,
+        CS_EntityTemplate* entity_registry
+) {
+    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+
+    CS_get_header(room_file, CS_HEADER_ENTITY);
+
+    int entity_templates[tile_arr_size];
+    CS_read_file(room_file, entity_templates, sizeof(entity_templates) / sizeof(entity_templates[0]));
+
+    for (int i = 0; i < sizeof(entity_templates) / sizeof(entity_templates[0]); i++) {
+        if (entity_templates[i] == 0) continue;
+
+        int col = i % cfg->w;
+        int row = i / cfg->w;
+
+        SDL_FRect dest_rect = (SDL_FRect) {
+            .x = col * cfg->tile_size,
+            .y = row * cfg->tile_size,
+            .w = -1, .h = -1
+        };
+
+        CS_EntityCreate(
+                game, entity_ctx, draw_ctx,
+                &dest_rect, CS_FLAGS_NONE, 2,
+                entity_registry[entity_templates[i]],
+                NULL
+        );
+    }
+}
+
+CS_Room* CS_LoadRoom(
+        CS_Game* game,
+
+        CS_DrawContext*   draw_ctx,
+        CS_EntityContext* entity_ctx,
+        CS_TileMapConfig* cfg,
+
+        CS_EntityTemplate* entity_registry,
+        SDL_Texture* tileset,
+
+        char* filename
+) {
+    int tile_arr_size   = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+    FILE* room_file     = CS_OpenFile(filename, "r");
+    CS_Room* room       = CS_Alloc(sizeof(CS_Room));
+    room->tilemap       =*CS_CreateTileMap     (room_file, cfg);
+    room->collision_map = CS_CreateCollisionMap(room_file, cfg);
+
+    CS_load_entities_from_room(
+            game, draw_ctx, entity_ctx,
+            room_file, cfg, entity_registry
+    );
+
+    CS_load_drawitems_from_room(
+
+    CS_CloseFile(room_file);
+
+    CS_DrawPoolLoadTilemap(&(room->tilemap), tileset, draw_ctx);
+
+    return room;
+}
