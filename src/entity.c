@@ -43,7 +43,7 @@ CS_EntityID CS_entity_finalize_creation(
 
     entity->flags |= (CS_ENTITY_ACTIVE | flags);
     entity->draw_item_id = draw_item_id;
-    entity->update = update;
+    entity->update_func = update;
 
     if (owner) {
         entity->owner = owner;
@@ -51,9 +51,9 @@ CS_EntityID CS_entity_finalize_creation(
 
     ctx->active_entities += 1;
 
-    entity->ready = ready;
-    if (entity->ready) {
-        entity->ready(entity, game);
+    entity->ready_func = ready;
+    if (entity->ready_func) {
+        entity->ready_func(entity, game);
     }
 
     int id = entity->id;
@@ -63,21 +63,15 @@ CS_EntityID CS_entity_finalize_creation(
 
 CS_EntityID CS_EntityCreate(
         CS_Game* game,
-
         CS_EntityContext* entity_ctx,
-        CS_DrawContext*   draw_ctx,
-
-        SDL_Texture* sprite,
+        CS_DrawContext* draw_ctx,
 
         SDL_FRect* dest_rect,
 
         CS_Flags draw_item_flags,
-        CS_Flags entity_flags,
-
         int z_idx,
 
-        void (*ready) (struct CS_Entity*, CS_Game*),
-        void (*update)(struct CS_Entity*, CS_Game*, float),
+        CS_EntityTemplate* template,
 
         void* owner
 ) {
@@ -97,7 +91,7 @@ CS_EntityID CS_EntityCreate(
 
     int draw_item_id = CS_DrawPoolInsertSprite(
             draw_ctx,
-            sprite,
+            template->sprite,
             NULL,
             dest_rect,
             z_idx,
@@ -108,8 +102,8 @@ CS_EntityID CS_EntityCreate(
     return CS_entity_finalize_creation(
             &(entity_ctx->entity_pool[idx]),
             rect,
-            draw_item_id, entity_flags,
-            ready, update, owner,
+            draw_item_id, template->flags,
+            template->ready_func, template->update_func, owner,
             entity_ctx, game
     );
 }

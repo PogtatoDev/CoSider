@@ -35,11 +35,12 @@ void CS_read_file(FILE* file, int* output_arr, int arr_size) {
     char buffer[4];
     int c;
     while ((c = fgetc(file)) != EOF && tile_idx < arr_size) {
-        if (buffer_idx > (sizeof(buffer) / sizeof(buffer[0])) - 1) {
+        if (buffer_idx >= (sizeof(buffer) / sizeof(buffer[0])) - 1) {
             printf("Do you really need a tileset with over 999 tiles man\n");
             exit(1);
         }
 
+        if (isspace((char)c)) continue;
         if ((char)c == CS_ROOM_SEPERATOR) {
             if (tile_idx > arr_size) {
                 printf("woah pal\n");
@@ -70,29 +71,13 @@ CS_TileMap* CS_CreateTileMap(FILE* room_file, CS_TileMapConfig* cfg) {
 
     CS_read_file(room_file, tiles, tile_arr_size);
 
-    CS_CloseFile(room_file);
-
     CS_TileMap* tilemap = CS_Alloc(sizeof(CS_TileMap));
     tilemap->row_size = cfg->w / cfg->tile_size;
     tilemap->tile_size = cfg->tile_size;
     tilemap->tiles = tiles;
     tilemap->tile_arr_size = tile_arr_size;
-    tilemap->tile_draw_pool_ids = CS_Alloc(sizeof(int) * tilemap->tile_arr_size);
 
     return tilemap;
-}
-
-void CS_DestroyTilemap(
-        CS_TileMap* tilemap,
-        CS_DrawContext* draw_ctx
-) {
-    for (int i = 0; i < tilemap->tile_arr_size; i++) {
-        CS_DrawPoolRemove(draw_ctx, tilemap->tile_draw_pool_ids[i]);
-    }
-
-    CS_Free(tilemap->tiles);
-    CS_Free(tilemap->tile_draw_pool_ids);
-    CS_Free(tilemap);
 }
 
 int* CS_CreateGenericMap(FILE* room_file, CS_TileMapConfig* cfg, char* header) {
@@ -105,7 +90,7 @@ int* CS_CreateGenericMap(FILE* room_file, CS_TileMapConfig* cfg, char* header) {
     return map;
 }
 
-char** CS_CreateDrawItemMap(FILE* room_file, CS_TileMapConfig* cfg) {
+char** CS_create_draw_item_map(FILE* room_file, CS_TileMapConfig* cfg) {
     CS_get_header(room_file, CS_HEADER_DRAWITEM);
 
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
@@ -126,6 +111,7 @@ char** CS_CreateDrawItemMap(FILE* room_file, CS_TileMapConfig* cfg) {
             exit(1);
         }
 
+        if (isspace((char)c)) continue;
         if ((char)c == CS_ROOM_SEPERATOR) {
             if (path_idx > tile_arr_size) {
                 printf("woah pal\n");
@@ -154,28 +140,16 @@ char** CS_CreateDrawItemMap(FILE* room_file, CS_TileMapConfig* cfg) {
     return paths;
 }
 
-CS_Room* CS_CreateRoom(
-        CS_Game* game,
-
-        CS_DrawContext*   draw_ctx,
-        CS_EntityContext* entity_ctx,
-        CS_TileMapConfig* cfg,
-
-        CS_EntityTemplate* entity_registry,
-        SDL_Texture* tileset,
-
-        char* filename
-) {
+CS_Room* CS_CreateRoom(CS_TileMapConfig* cfg, char* filename) {
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
 
     FILE* room_file = CS_OpenFile(filename, "r");
     CS_Room* room   = CS_Alloc(sizeof(CS_Room));
 
-    room->tilemap          =*CS_CreateTileMap    (room_file, cfg);
-    room->draw_item_paths  = CS_CreateDrawItemMap(room_file, cfg);
+    room->tilemap          = CS_CreateTileMap    (room_file, cfg);
+    room->draw_item_paths  = CS_create_draw_item_map(room_file, cfg);
     room->collision_map    = CS_CreateGenericMap (room_file, cfg, CS_HEADER_COLLISION);
     room->entity_templates = CS_CreateGenericMap (room_file, cfg, CS_HEADER_ENTITY);
-
 
     CS_CloseFile(room_file);
 
@@ -183,17 +157,47 @@ CS_Room* CS_CreateRoom(
 }
 
 void CS_load_drawitems(
-        CS_DrawContext* draw_ctx,
-        FILE* room_file,
-        CS_TileMapConfig* cfg
+        CS_DrawContext*   draw_ctx,
+        CS_WindowContext* window_ctx,
+
+        CS_TileMapConfig* cfg,
+        char** draw_item_map
 ) {
+    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+
+    for (int i = 0; i < tile_arr_size; i++) {
+        if (draw_item_map[i] == NULL) continue;
+        SDL_Texture* sprite = CS_LoadSprite(draw_item_map[i], window_ctx);
+
+        int col = i % (cfg->w / cfg->tile_size);
+        int row = i / (cfg->w / cfg->tile_size);
+
+        SDL_FRect dest_rect = (SDL_FRect) {
+            .x = col * cfg->tile_size,
+            .y = row * cfg->tile_size,
+            .w = -1, .h = -1
+        };
+
+        CS_DrawPoolInsertSprite(
+                draw_ctx,
+                sprite,
+                NULL, &dest_rect,
+                2, CS_FLAGS_NONE
+        );
+
+        CS_Free(draw_item_map[i]);
+    }
+
+    CS_Free(draw_item_map);
 }
 
-
 void CS_load_tilemap(
+        CS_DrawContext* draw_ctx,
+
         CS_TileMap* tilemap,
         SDL_Texture* tileset,
-        CS_DrawContext* draw_ctx
+
+        CS_DrawItemID* tile_draw_item_ids
 ) {
     if (!tileset) {
         printf("???why are you passing a null tileset\n");
@@ -203,10 +207,7 @@ void CS_load_tilemap(
     int w;
     SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);
 
-    printf("tilemap->tile_size = %d", tilemap->tile_size);
-
     for (int i = 0; i < tilemap->tile_arr_size; i++) {
-        tilemap->tile_draw_pool_ids[i] = -1;
         SDL_FRect dest_rect = (SDL_FRect) {
             .x =      (i % tilemap->row_size) * tilemap->tile_size,
             .y = (int)(i / tilemap->row_size) * tilemap->tile_size,
@@ -222,7 +223,7 @@ void CS_load_tilemap(
                 .h = tilemap->tile_size,
             };
 
-            tilemap->tile_draw_pool_ids[i] = CS_DrawPoolInsertSprite(
+            tile_draw_item_ids[i] = CS_DrawPoolInsertSprite(
                     draw_ctx,
                     tileset,
                     &src_rect,
@@ -231,6 +232,9 @@ void CS_load_tilemap(
             );
         }
     }
+
+    CS_Free(tilemap->tiles);
+    CS_Free(tilemap);
 }
 
 void CS_load_entity_templates(
@@ -240,14 +244,16 @@ void CS_load_entity_templates(
 
         int* entity_templates,
         CS_TileMapConfig* cfg,
-        CS_EntityTemplate* entity_registry
+        CS_EntityTemplate* entity_registry,
+
+        CS_EntityID* room_entity_ids
 ) {
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
     for (int i = 0; i < tile_arr_size; i++) {
         if (entity_templates[i] == 0) continue;
 
-        int col = i % cfg->w;
-        int row = i / cfg->w;
+        int col = i % (cfg->w / cfg->tile_size);
+        int row = i / (cfg->w / cfg->tile_size);
 
         SDL_FRect dest_rect = (SDL_FRect) {
             .x = col * cfg->tile_size,
@@ -255,20 +261,70 @@ void CS_load_entity_templates(
             .w = -1, .h = -1
         };
 
-        CS_EntityCreate(
+        room_entity_ids[i] = CS_EntityCreate(
                 game, entity_ctx, draw_ctx,
                 &dest_rect, CS_FLAGS_NONE, 2,
-                entity_registry[entity_templates[i]],
+                &entity_registry[entity_templates[i]],
                 NULL
         );
+
     }
+
+    CS_Free(room_entity_ids);
 }
 
-void CS_LoadRoom(CS_Room* room) {
-    CS_DrawPoolLoadTilemap(&(room->tilemap), tileset, draw_ctx);
+void CS_LoadRoom(
+        CS_Game*           game,
+        CS_DrawContext*    draw_ctx,
+        CS_EntityContext*  entity_ctx,
+        CS_WindowContext*  window_ctx,
+        CS_RoomContext*    room_ctx,
+        CS_EntityTemplate* entity_registry,
 
-    CS_load_entities_from_room(
+        CS_Room* room,
+        CS_TileMapConfig* cfg,
+        SDL_Texture* tileset
+) {
+    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+
+    CS_LoadedRoom* loaded_room = CS_Alloc(sizeof(CS_LoadedRoom));
+    loaded_room->room_drawitems      = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
+    loaded_room->room_tile_drawitems = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
+    loaded_room->room_entities       = CS_Alloc(tile_arr_size * sizeof( CS_EntityID ));
+    loaded_room->collisions          = CS_Alloc(tile_arr_size * sizeof(  SDL_FRect  ));
+
+    CS_load_tilemap(draw_ctx, room->tilemap, tileset, loaded_room->room_tile_drawitems);
+    CS_load_entity_templates(
             game, draw_ctx, entity_ctx,
-            room_file, cfg, entity_registry
+            room->entity_templates, cfg, entity_registry,
+            loaded_room->room_entities
     );
+
+    CS_load_drawitems(
+            draw_ctx,
+            window_ctx,
+            cfg,
+            room->draw_item_paths
+    );
+
+    for (int i = 0; i < tile_arr_size; i++) {
+        if (room->collision_map[i] == CS_True) {
+            int col = i % (cfg->w / cfg->tile_size);
+            int row = i / (cfg->w / cfg->tile_size);
+
+            SDL_FRect dest_rect = (SDL_FRect) {
+                .x = col * cfg->tile_size,
+                .y = row * cfg->tile_size,
+                .w = cfg->tile_size, .h = cfg->tile_size
+            };
+
+            loaded_room->collisions[i] = dest_rect;
+        } else {
+            loaded_room->collisions[i] = (SDL_FRect) { 0 };
+        }
+    }
+    CS_Free(room->collision_map);
+
+    CS_Free(room);
+    return loaded_room;
 }

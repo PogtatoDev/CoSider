@@ -11,6 +11,7 @@ typedef struct CS_Game {
     CS_WindowContext window_ctx;
     CS_DrawContext   draw_ctx;
     CS_EntityContext entity_ctx;
+    CS_RoomContext   room_ctx;
 
     CS_TileMapConfig tilemap_cfg;
 

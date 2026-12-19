@@ -58,7 +58,7 @@ CS_EntityID CS_EntityCreate(
         CS_Flags draw_item_flags,
         int z_idx,
 
-        CS_EntityTemplate template,
+        CS_EntityTemplate* template,
 
         void* owner
 );
