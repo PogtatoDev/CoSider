@@ -44,7 +44,7 @@ typedef struct {
 
 CS_Room* CS_CreateRoom(CS_TileMapConfig* cfg, char* filename);
 
-CS_LoadedRoom* CS_LoadRoom(
+void CS_LoadRoom(
         CS_Game*           game,
         CS_DrawContext*    draw_ctx,
         CS_EntityContext*  entity_ctx,
@@ -56,15 +56,5 @@ CS_LoadedRoom* CS_LoadRoom(
         CS_TileMapConfig* cfg,
         SDL_Texture* tileset
 );
-void CS_UnloadRoom(
-        CS_DrawContext* draw_ctx,
-        CS_EntityContext* entity_ctx,
-
-        CS_LoadedRoom* loaded_room
-);
-
-void CS_ChangeRoom(
-        CS_Room* room,
-        CS_DrawContext* draw_ctx, CS_EntityContext* entity_ctx);
 
 #endif

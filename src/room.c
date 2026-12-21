@@ -161,7 +161,9 @@ void CS_load_drawitems(
         CS_WindowContext* window_ctx,
 
         CS_TileMapConfig* cfg,
-        char** draw_item_map
+        char** draw_item_map,
+
+        CS_DrawItemID* room_drawitems
 ) {
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
 
@@ -178,7 +180,7 @@ void CS_load_drawitems(
             .w = -1, .h = -1
         };
 
-        CS_DrawPoolInsertSprite(
+        room_drawitems[i] = CS_DrawPoolInsertSprite(
                 draw_ctx,
                 sprite,
                 NULL, &dest_rect,
@@ -250,7 +252,10 @@ void CS_load_entity_templates(
 ) {
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
     for (int i = 0; i < tile_arr_size; i++) {
-        if (entity_templates[i] == 0) continue;
+        if (entity_templates[i] == 0) {
+            room_entity_ids[i] = -1;
+            continue;
+        }
 
         int col = i % (cfg->w / cfg->tile_size);
         int row = i / (cfg->w / cfg->tile_size);
@@ -270,10 +275,11 @@ void CS_load_entity_templates(
 
     }
 
+
     CS_Free(room_entity_ids);
 }
 
-void CS_LoadRoom(
+void CS_load_room(
         CS_Game*           game,
         CS_DrawContext*    draw_ctx,
         CS_EntityContext*  entity_ctx,
@@ -287,24 +293,25 @@ void CS_LoadRoom(
 ) {
     int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
 
-    CS_LoadedRoom* loaded_room = CS_Alloc(sizeof(CS_LoadedRoom));
-    loaded_room->room_drawitems      = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
-    loaded_room->room_tile_drawitems = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
-    loaded_room->room_entities       = CS_Alloc(tile_arr_size * sizeof( CS_EntityID ));
-    loaded_room->collisions          = CS_Alloc(tile_arr_size * sizeof(  SDL_FRect  ));
+    CS_load_tilemap(
+            draw_ctx,
+            room->tilemap,
+            tileset,
+            room_ctx->current_room.room_tile_drawitems
+    );
 
-    CS_load_tilemap(draw_ctx, room->tilemap, tileset, loaded_room->room_tile_drawitems);
     CS_load_entity_templates(
             game, draw_ctx, entity_ctx,
             room->entity_templates, cfg, entity_registry,
-            loaded_room->room_entities
+            room_ctx->current_room.room_entities
     );
 
     CS_load_drawitems(
             draw_ctx,
             window_ctx,
             cfg,
-            room->draw_item_paths
+            room->draw_item_paths,
+            room_ctx->current_room.room_drawitems
     );
 
     for (int i = 0; i < tile_arr_size; i++) {
@@ -318,13 +325,36 @@ void CS_LoadRoom(
                 .w = cfg->tile_size, .h = cfg->tile_size
             };
 
-            loaded_room->collisions[i] = dest_rect;
+            room_ctx->current_room.collisions[i] = dest_rect;
         } else {
-            loaded_room->collisions[i] = (SDL_FRect) { 0 };
+            room_ctx->current_room.collisions[i] = (SDL_FRect) { 0 };
         }
     }
-    CS_Free(room->collision_map);
 
+    CS_Free(room->collision_map);
     CS_Free(room);
-    return loaded_room;
+}
+
+void CS_unload_room(
+        CS_DrawContext*    draw_ctx,
+        CS_EntityContext*  entity_ctx,
+        CS_RoomContext*    room_ctx,
+        CS_TileMapConfig*  cfg
+) {
+    int tile_arr_size = (cfg->h / cfg->tile_size) * (cfg->w / cfg->tile_size);
+
+    for (int i = 0; i < tile_arr_size; i++) {
+        if (room_ctx->current_room.room_entities[i] != -1) {
+            CS_EntityRemove(entity_ctx, room_ctx->current_room.room_entities[i]);
+        }
+
+        if (room_ctx->current_room.room_drawitems[i] != -1) {
+            CS_DrawPoolRemove(draw_ctx, room_ctx->current_room.room_drawitems[i]);
+        }
+    }
+}
+
+void CS_ChangeRoom(CS_Room* room, CS_RoomContext* room_ctx) {
+    room_ctx->next_room           = room;
+    room_ctx->room_change_pending = CS_True;
 }

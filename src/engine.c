@@ -50,7 +50,24 @@ void CS_Update(CS_Game* game) {
     }
 
     if (game->room_ctx.room_change_pending) {
-        CS_ChangeRoom(game->room_ctx.next_room, CS_DrawContext *draw_ctx, CS_EntityContext *entity_ctx);
+        int tile_arr_size =
+            (game->tilemap_cfg.h / game->tilemap_cfg.tile_size) *
+            (game->tilemap_cfg.w / game->tilemap_cfg.tile_size);
+
+        for (int i = 0; i < tile_arr_size; i++) {
+            if (game->room_ctx.current_room.room_entities[i] != -1) {
+                CS_EntityRemove(&(game->entity_ctx), game->room_ctx.current_room.room_entities[i]);
+            }
+
+            if (game->room_ctx.current_room.room_drawitems[i] != -1) {
+                CS_DrawPoolRemove(&(game->draw_ctx), game->room_ctx.current_room.room_drawitems[i]);
+            }
+
+            if (game->room_ctx.current_room.room_tile_drawitems[i] != -1) {
+                CS_DrawPoolRemove(&(game->draw_ctx), game->room_ctx.current_room.room_tile_drawitems[i]);
+            }
+        }
+
         game->room_ctx.next_room = NULL;
     }
 

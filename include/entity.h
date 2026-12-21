@@ -6,8 +6,8 @@
 #define CS_ENTITY_ACTIVE        (1 << 1)
 #define CS_ENTITY_HAS_COLLISION (1 << 2)
 
-#define CS_ENTITY_UPDATE_ARGS CS_EntityBase* base, CS_Game* game, float dt
-#define CS_ENTITY_READY_ARGS  CS_EntityBase* base, CS_Game* game
+#define CS_ENTITY_UPDATE_ARGS CS_Entity* base, CS_Game* game, float dt
+#define CS_ENTITY_READY_ARGS  CS_Entity* base, CS_Game* game
 
 #include "drawitem.h"
 
