@@ -35,7 +35,8 @@ typedef struct {
 } CS_DrawItem;
 
 typedef struct {
-    CS_DrawItem* draw_pool;
+    CS_DrawItem*  draw_pool;
+    CS_DrawItem** sorted_pool;
     int draw_pool_size;
     int active_draw_items;
 } CS_DrawContext;

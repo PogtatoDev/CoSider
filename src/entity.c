@@ -1,3 +1,4 @@
+#include "drawitem.h"
 #include <SDL2/SDL.h>
 
 #include <entity.h>
@@ -15,6 +16,23 @@ int CS_push_inactive(const void* a, const void* b) {
     if (!(item2->flags & CS_ENTITY_ACTIVE)) return -1;
 
     return (item1->id - item2->id);
+}
+
+int CS_find_empty_slot(CS_EntityContext* ctx) {
+    int idx = -1;
+    for (int i = ctx->active_entities; i < ctx->entity_pool_size; i++) {
+        if (!(ctx->sorted_pool[i]->flags & CS_ENTITY_ACTIVE)) {
+            idx = i;
+            break;
+        }
+    }
+
+    if (idx == -1) {
+        fputs(".cat (seey.c version)", stderr);
+        exit(-1);
+    }
+
+    return idx;
 }
 
 CS_Entity* CS_EntityGetFromID(CS_EntityContext* ctx, int id) {
@@ -57,7 +75,7 @@ CS_EntityID CS_entity_finalize_creation(
     }
 
     int id = entity->id;
-    qsort(ctx->sorted_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
+    qsort(ctx->sorted_pool, ctx->entity_pool_size, sizeof(CS_Entity*), CS_push_inactive);
     return id;
 }
 
@@ -75,21 +93,9 @@ CS_EntityID CS_EntityCreate(
 
         void* owner
 ) {
-    int idx = -1;
-    for (int i = 0; i < entity_ctx->entity_pool_size; i++) {
-        if (!(entity_ctx->entity_pool[i].flags & CS_ENTITY_ACTIVE)) {
-            idx = i;
-            break;
-        }
-    }
+    int idx = CS_find_empty_slot(entity_ctx);
 
-    if (idx == -1) {
-        printf("br.c");
-        exit(1);
-    }
-
-
-    int draw_item_id = CS_DrawPoolInsertSprite(
+    CS_DrawItemID draw_item_id = CS_DrawPoolInsertSprite(
             draw_ctx,
             template->sprite,
             NULL,
@@ -108,14 +114,19 @@ CS_EntityID CS_EntityCreate(
     );
 }
 
-void CS_EntityRemove(CS_EntityContext* ctx, CS_EntityID id) {
-    for (int i = 0; i < ctx->entity_pool_size; i++) {
-        if (ctx->entity_pool[i].id == id) {
-            ctx->entity_pool[i].flags &= ~CS_ENTITY_ACTIVE;
-            break;
-        }
-    }
-
+void CS_EntityRemove(CS_EntityContext* ctx, CS_Entity* entity) {
+    entity->flags = 0;
     ctx->active_entities -= 1;
-    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
+    qsort(ctx->sorted_pool, ctx->entity_pool_size, sizeof(CS_Entity*), CS_push_inactive);
+}
+
+void CS_EntityRemoveWithDrawItem(
+        CS_EntityContext* entity_ctx,
+        CS_DrawContext*   draw_ctx,
+        CS_Entity*        entity
+) {
+    entity->flags = 0;
+    entity_ctx->active_entities -= 1;
+    CS_DrawPoolRemove(draw_ctx, 
+    qsort(entity_ctx->sorted_pool, entity_ctx->entity_pool_size, sizeof(CS_Entity*), CS_push_inactive);
 }

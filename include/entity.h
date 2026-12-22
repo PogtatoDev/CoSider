@@ -64,6 +64,6 @@ CS_EntityID CS_EntityCreate(
         void* owner
 );
 
-void CS_EntityRemove(CS_EntityContext* ctx, CS_DrawItemID);
+void CS_EntityRemove(CS_EntityContext* ctx, CS_Entity* entity);
 
 #endif

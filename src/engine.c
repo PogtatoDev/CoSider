@@ -69,8 +69,8 @@ void CS_Update(CS_Game* game) {
                 game->room_ctx.tileset
         );
 
-
-        game->room_ctx.next_room = NULL;
+        game->room_ctx.room_change_pending = CS_False;
+        game->room_ctx.next_room           = NULL;
     }
 
     float elapsed =
@@ -154,7 +154,8 @@ void CS_Draw(CS_Game* game) {
 
 void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
     ctx->draw_pool_size = pool_size;
-    ctx->draw_pool = (CS_DrawItem*)CS_Alloc(sizeof(CS_DrawItem) * ctx->draw_pool_size);
+    ctx->draw_pool   = (CS_DrawItem*) CS_Alloc(sizeof(CS_DrawItem)  * ctx->draw_pool_size);
+    ctx->sorted_pool = (CS_DrawItem**)CS_Alloc(sizeof(CS_DrawItem*) * ctx->draw_pool_size);
     ctx->active_draw_items = 0;
 
     for (int i = 0; i < ctx->draw_pool_size; i++) {
@@ -165,7 +166,8 @@ void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
 
 void CS_init_entity_ctx(CS_EntityContext* ctx, size_t pool_size) {
     ctx->entity_pool_size = pool_size;
-    ctx->entity_pool = (CS_Entity*)CS_Alloc(sizeof(CS_Entity) * ctx->entity_pool_size);
+    ctx->entity_pool = (CS_Entity*) CS_Alloc(sizeof(CS_Entity)  * ctx->entity_pool_size);
+    ctx->sorted_pool = (CS_Entity**)CS_Alloc(sizeof(CS_Entity*) * ctx->entity_pool_size);
     ctx->active_entities = 0;
 
     for (int i = 0; i < ctx->entity_pool_size; i++) {
@@ -210,8 +212,8 @@ void CS_init_window_ctx(
 void CS_init_room_ctx(CS_RoomContext* ctx, int w, int h, int tile_size) {
     ctx->tile_arr_size = (w / tile_size) * (h / tile_size);
 
-    CS_LoadedRoom* r = ctx->current_room;
-    r = CS_Alloc(sizeof(CS_LoadedRoom));
+    ctx->current_room = CS_Alloc(sizeof(CS_LoadedRoom));
+    CS_LoadedRoom* r  = ctx->current_room;
     r->room_drawitems      = CS_Alloc(ctx->tile_arr_size * sizeof(CS_DrawItemID));
     r->room_tile_drawitems = CS_Alloc(ctx->tile_arr_size * sizeof(CS_DrawItemID));
     r->room_entities       = CS_Alloc(ctx->tile_arr_size * sizeof( CS_EntityID ));

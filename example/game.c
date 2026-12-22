@@ -63,14 +63,14 @@ void game_ready(CS_Game* game) {
     entity_registry[ENTITY_PLAYER].sprite = CS_LoadSprite("assets/sprite/hi.png", &(game->window_ctx));
 
     Player* player = CS_Alloc(sizeof(Player));
-    CS_EntityID player_entity = CS_EntityCreate(
+    CS_EntityID player_entity = CS_Entity(
             game, &(game->entity_ctx), &(game->draw_ctx),
             &(SDL_FRect) { .x = 0, .y = 0, .h = 80, .w = 40 },
             CS_FLAGS_NONE, -1, &entity_registry[ENTITY_PLAYER], player
     );
 
     entity_registry[ENTITY_HI].sprite = CS_LoadSprite("assets/tileset/tileset.png", &(game->window_ctx));
-    CS_EntityCreate(
+    CS_Entity(
             game, &(game->entity_ctx), &(game->draw_ctx),
             &(SDL_FRect) { .x = 60, .y = 70, .h = -1, .w = -1},
             CS_FLAGS_NONE, -1, &entity_registry[ENTITY_HI], NULL

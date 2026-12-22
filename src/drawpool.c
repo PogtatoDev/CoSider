@@ -14,6 +14,24 @@ int CS_cmp_z_idx(const void* a, const void* b) {
     return (item1->z_idx - item2->z_idx);
 }
 
+
+int CS_find_empty_slot(CS_DrawContext* ctx) {
+    int idx = -1;
+    for (int i = ctx->active_draw_items; i < ctx->draw_pool_size; i++) {
+        if (!(ctx->draw_pool[i].flags & CS_DRAWITEM_ACTIVE)) {
+            idx = i;
+            break;
+        }
+    }
+
+    if (idx == -1) {
+        fputs(".PlayBoi Carti! c version)", stderr);
+        exit(-1);
+    }
+
+    return idx;
+}
+
 CS_DrawItemID CS_draw_pool_finalize_insertion(
         CS_DrawContext* ctx,
         int z_idx,
@@ -31,26 +49,9 @@ CS_DrawItemID CS_draw_pool_finalize_insertion(
     ctx->active_draw_items += 1;
     CS_DrawItemID id = ctx->draw_pool[idx].id;
 
-    qsort(ctx->draw_pool, ctx->draw_pool_size, sizeof(CS_DrawItem), CS_cmp_z_idx);
+    qsort(ctx->sorted_pool, ctx->draw_pool_size, sizeof(CS_DrawItem*), CS_cmp_z_idx);
 
     return id;
-}
-
-int CS_find_empty_slot(CS_DrawContext* ctx) {
-    int idx = -1;
-    for (int i = 0; i < ctx->draw_pool_size; i++) {
-        if (!(ctx->draw_pool[i].flags & CS_DRAWITEM_ACTIVE)) {
-            idx = i;
-            break;
-        }
-    }
-
-    if (idx == -1) {
-        fputs(".cat (seey.c version)", stderr);
-        exit(-1);
-    }
-
-    return idx;
 }
 
 CS_DrawItemID CS_DrawPoolInsertSprite(
@@ -130,7 +131,7 @@ CS_Bool CS_DrawPoolRemove(
             ctx->draw_pool[i].flags &= ~CS_DRAWITEM_ACTIVE;
             ctx->active_draw_items -= 1;
 
-            qsort(ctx->draw_pool, ctx->draw_pool_size, sizeof(CS_DrawItem), CS_cmp_z_idx);
+            qsort(ctx->sorted_pool, ctx->draw_pool_size, sizeof(CS_DrawItem*), CS_cmp_z_idx);
 
             return CS_True;
         }
