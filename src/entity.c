@@ -57,7 +57,7 @@ CS_EntityID CS_entity_finalize_creation(
     }
 
     int id = entity->id;
-    qsort(ctx->entity_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
+    qsort(ctx->sorted_pool, ctx->entity_pool_size, sizeof(CS_Entity), CS_push_inactive);
     return id;
 }
 

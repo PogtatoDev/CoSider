@@ -171,6 +171,7 @@ void CS_init_entity_ctx(CS_EntityContext* ctx, size_t pool_size) {
     for (int i = 0; i < ctx->entity_pool_size; i++) {
         ctx->entity_pool[i].flags = 0;
         ctx->entity_pool[i].id = i;
+        ctx->sorted_pool[i] = &ctx->entity_pool[i];
     }
 }
 

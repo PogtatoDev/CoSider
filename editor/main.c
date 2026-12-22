@@ -1,145 +1,23 @@
-#include "drawitem.h"
-#include "entity.h"
-#include "room.h"
-#include "utils.h"
-#include "extra/room_extra.h"
 #include <SDL2/SDL_render.h>
 #include <drawpool.h>
 #include <engine.h>
 #include <stdio.h>
+#include <extra/room_extra.h>
 
-int WINDOW_W;
-int WINDOW_H;
-int TILE_SIZE;
-int COLUMNS;
-int ROWS;
-int TILE_N;
+#include "room.h"
+#include "structs.h"
+#include "global_variables.h"
+#include "grid.c"
+#include "utils.c"
 
-typedef enum {
-    EDITOR_MODE_TILE,
-    EDITOR_MODE_COLLISION,
-    EDITOR_MODE_ENTITY,
-    EDITOR_MODE_DRAWITEM,
-} EDITOR_MODE;
+#define KEY_PRESSED(key) CS_IsKeyPressed(game->keys_now, game->keys_notnow, key)
 
-typedef struct {
-    CS_DrawItemID id;
-    int n;
-} Tile;
-
-typedef struct {
-    CS_EntityID entity_id;
-    CS_EntityID tile_display;
-
-    Tile* tiles;
-    FILE* output_file;
-
-    int tileset_width;
-    int current_n;
-
-    EDITOR_MODE mode;
-} CellHandler;
-
-typedef struct {
-    Tile* tile;
-
-    char* sprite_path;
-
-    int entity_idx;
-    CS_Bool collision;
-} Cell;
-
-CS_DrawItemID* create_rows(CS_DrawContext* ctx, int window_width) {
-    CS_DrawItemID* rows = CS_Alloc(ROWS * sizeof(CS_DrawItemID));
-
-    for (int i = 0; i < ROWS; i++) {
-        float y;
-
-        if (i < 1) y = 0;
-        else       y = CS_DrawPoolGetItemFromID(ctx, rows[i - 1])->rect.y + TILE_SIZE;
-
-        SDL_FRect rect = (SDL_FRect) {
-            .x = 0,
-            .y = y,
-            .w = window_width,
-            .h = 1
-        };
-
-        rows[i] = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
-    }
-
-    return rows;
-}
-
-CS_DrawItemID* create_columns(CS_DrawContext* ctx, int window_height) {
-    CS_DrawItemID* columns = CS_Alloc(COLUMNS * sizeof(CS_DrawItemID));
-
-    for (int i = 0; i < COLUMNS; i++) {
-        float x;
-
-        if (i < 1) x = 0;
-        else       x = CS_DrawPoolGetItemFromID(ctx, columns[i - 1])->rect.x + TILE_SIZE;
-
-        SDL_FRect rect = (SDL_FRect) {
-            .x = x,
-            .y = 0,
-            .w = 1,
-            .h = window_height
-        };
-
-        columns[i] = CS_DrawPoolInsertRect(ctx, &rect, (SDL_Color) { 255, 255, 255, 255 }, -1, 0);
-    }
-
-    return columns;
-}
-
-
-int position_to_index(SDL_Point position) {
-    int tile_x = (int)(position.x / TILE_SIZE);
-    int tile_y = (int)(position.y / TILE_SIZE);
-    return tile_y * COLUMNS + tile_x;
-}
-
-SDL_Rect get_src_rect_from_n(int n, int tileset_width) {
-    SDL_Rect output;
-    if (n == 0) {
-        output = (SDL_Rect) {
-            .x = 0,
-            .y = 0,
-            .w = TILE_SIZE,
-            .h = TILE_SIZE,
-        };
-    } else {
-        int a = n - 1;
-        int b = tileset_width / TILE_SIZE;
-        int c = TILE_SIZE;
-
-        output = (SDL_Rect) {
-            .x = (a % b) * c,
-            .y = (a / b) * c,
-            .w = TILE_SIZE,
-            .h = TILE_SIZE,
-        };
-    }
-
-    return output;
-}
-
-void load_tile_on_tile(CS_DrawContext* ctx, Tile* tile, int tileset_width) {
-    CS_DrawItem* tile_draw_item = CS_DrawPoolGetItemFromID(ctx, tile->id);
-    if (tile_draw_item == NULL) {
-        printf("hoi lad\n");
-        exit(1);
-    }
-
-    tile_draw_item->src_rect = get_src_rect_from_n(tile->n, tileset_width);
-}
-
-void save_to_file(FILE* output_file, Tile* tiles) {
+void save_to_file(FILE* output_file, CellHandler* state) {
     rewind(output_file);
-    fprintf(output_file, "TILEMAP:");
+    fprintf(output_file, "CS_ROOM_FILE\n");
+    fprintf(output_file, "TILEMAP:\n");
 
-    fprintf(output_file, "%d", tiles[0].n);
+    fprintf(output_file, "%d", state->tiles[0].n);
     for (int i = 1; i < TILE_N; i++) {
         fputc('|', output_file);
         if (i % COLUMNS == 0) fputc('\n', output_file);
@@ -164,20 +42,35 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
     CellHandler* owner = (CellHandler*)base->owner;
 
     int hover_idx = position_to_index(game->window_ctx.mouse_pos);
-    Tile* tile = &owner->tiles[hover_idx];
+    Cell* cell = &owner->cells[hover_idx];
 
-    switch (owner->mode) {
-        case EDITOR_MODE_TILE: {
+    if (KEY_PRESSED(SDL_SCANCODE_T)) owner->mode = EDITOR_MODE_TILE;
+    if (KEY_PRESSED(SDL_SCANCODE_E)) owner->mode = EDITOR_MODE_ENTITY;
+    if (KEY_PRESSED(SDL_SCANCODE_D)) owner->mode = EDITOR_MODE_DRAWITEM;
+    if (KEY_PRESSED(SDL_SCANCODE_C)) owner->mode = EDITOR_MODE_COLLISION;
 
+    if (CS_IsMouseButtonDown(game->mouse_state, SDL_BUTTON_LMASK)) {
+        switch (owner->mode) {
+            case EDITOR_MODE_TILE:
+              cell->tile.n = owner->current_n;
+              load_tile_on_tile(&(game->draw_ctx), &(cell->tile), owner->tileset_width);
+              break;
+
+            case EDITOR_MODE_COLLISION:
+              cell->collision = CS_True;
+              break;
+
+            case EDITOR_MODE_ENTITY:
+              cell->entity_idx = owner->current_n;
+              break;
+
+            case EDITOR_MODE_DRAWITEM:
+              // hold the phone
+              break;
         }
     }
 
-    if (CS_IsMouseButtonDown(game->mouse_state, SDL_BUTTON_LMASK)) {
-        tile->n = owner->current_n;
-        load_tile_on_tile(&(game->draw_ctx), tile, owner->tileset_width);
-    }
-
-    if (CS_IsKeyPressed(game->keys_now, game->keys_notnow, SDL_SCANCODE_K)) {
+    if (KEY_PRESSED(SDL_SCANCODE_K)) {
         owner->current_n++;
 
         getthefuckingtiledisplayohmygod(
@@ -187,7 +80,7 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
         )->src_rect = get_src_rect_from_n(owner->current_n, owner->tileset_width);
     }
 
-    if (CS_IsKeyPressed(game->keys_now, game->keys_notnow, SDL_SCANCODE_J)) {
+    if (KEY_PRESSED(SDL_SCANCODE_J)) {
         owner->current_n--;
 
         getthefuckingtiledisplayohmygod(
@@ -197,7 +90,7 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
         )->src_rect = get_src_rect_from_n(owner->current_n, owner->tileset_width);
     }
 
-    if (CS_IsKeyPressed(game->keys_now, game->keys_notnow, SDL_SCANCODE_S)) {
+    if (KEY_PRESSED(SDL_SCANCODE_S)) {
         // save_to_file(owner);
     }
 }
@@ -223,12 +116,15 @@ int main(int argc, char** argv) {
     SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
     FILE* output_file    = fopen(argv[2], "r+");
     CS_TileMap* tilemap  = NULL;
+    // CS_Room* room = NULL;
 
     if (output_file == NULL) {
         output_file = CS_OpenFile(argv[2], "w+");
     }
 
     tilemap = CS_create_tilemap(&(game->room_ctx), output_file);
+    // room = CS_CreateRoom(&(game->room_ctx), &(game->window_ctx), output_file);
+    // this si gonna get updated when i have a full fucking room file okay
 
     int w;
     SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);
@@ -237,11 +133,13 @@ int main(int argc, char** argv) {
     CS_DrawItemID* rows    = create_rows   (&(game->draw_ctx), game->window_ctx.width);
 
     CellHandler* cell_handler = CS_Alloc(sizeof(CellHandler));
-    cell_handler->tiles     = CS_Alloc(tilemap->tile_arr_size * sizeof(*cell_handler->tiles));
+    cell_handler->cells       = CS_Alloc(tilemap->tile_arr_size * sizeof(Cell));
+
+    // load tiles from file
     for (int i = 0; i < TILE_N; i++) {
-        cell_handler->tiles[i].n = tilemap->tiles[i];
+        cell_handler->cells[i].tile.n = tilemap->tiles[i];
         SDL_Rect src_rect = get_src_rect_from_n(tilemap->tiles[i], w);
-        cell_handler->tiles[i].id = CS_DrawPoolInsertSprite(
+        cell_handler->cells[i].tile.id = CS_DrawPoolInsertSprite(
                 &(game->draw_ctx), tileset, &src_rect,
                 &(SDL_FRect) {
                     .x =       (i * TILE_SIZE) % WINDOW_W,
@@ -251,10 +149,10 @@ int main(int argc, char** argv) {
                 }, -1, CS_FLAGS_NONE
         );
     }
+
     cell_handler->current_n = 0;
     cell_handler->tileset_width = w;
     cell_handler->output_file   = output_file;
-
     cell_handler->tile_display  = CS_EntityCreate(
             game, &(game->entity_ctx), &(game->draw_ctx),
             &(SDL_FRect) {

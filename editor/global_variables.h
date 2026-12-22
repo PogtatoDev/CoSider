@@ -1,0 +1,11 @@
+#ifndef __EDITOR_GLOBAL_VARIABLES__
+#define __EDITOR_GLOBAL_VARIABLES__
+
+int WINDOW_W;
+int WINDOW_H;
+int TILE_SIZE;
+int COLUMNS;
+int ROWS;
+int TILE_N;
+
+#endif

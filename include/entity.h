@@ -33,9 +33,10 @@ typedef struct CS_Entity {
 } CS_Entity;
 
 typedef struct {
-    CS_Entity*     entity_pool;
-    size_t         entity_pool_size;
-    int            active_entities;
+    CS_Entity*  entity_pool;
+    CS_Entity** sorted_pool;
+    size_t      entity_pool_size;
+    int         active_entities;
 } CS_EntityContext;
 
 typedef struct {

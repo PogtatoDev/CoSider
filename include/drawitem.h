@@ -6,6 +6,7 @@
 #define CS_DRAWITEM_ACTIVE        (1 << 1)
 #define CS_DRAWITEM_ALWAYS_ON_TOP (1 << 2)
 #define CS_DRAWITEM_HAS_SRC_RECT  (1 << 3)
+#define CS_DRAWITEM_HAS_ROTATION  (1 << 4)
 
 #define CS_DRAWITEM_TYPE_RECT   1
 #define CS_DRAWITEM_TYPE_SPRITE 0
@@ -28,6 +29,8 @@ typedef struct {
 
     int type;
     int z_idx;
+    int angle_deg;
+
     CS_DrawItemID id;
 } CS_DrawItem;
 
