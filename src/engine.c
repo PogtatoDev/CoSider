@@ -1,4 +1,6 @@
+#include "extra/room_extra.h"
 #include "room.h"
+#include "utils.h"
 #include <SDL2/SDL.h>
 #include <stdlib.h>
 
@@ -50,23 +52,24 @@ void CS_Update(CS_Game* game) {
     }
 
     if (game->room_ctx.room_change_pending) {
-        int tile_arr_size =
-            (game->tilemap_cfg.h / game->tilemap_cfg.tile_size) *
-            (game->tilemap_cfg.w / game->tilemap_cfg.tile_size);
+        CS_unload_room(
+                &(game->draw_ctx),
+                &(game->entity_ctx),
+                &(game->room_ctx)
+        );
 
-        for (int i = 0; i < tile_arr_size; i++) {
-            if (game->room_ctx.current_room.room_entities[i] != -1) {
-                CS_EntityRemove(&(game->entity_ctx), game->room_ctx.current_room.room_entities[i]);
-            }
+        CS_load_room(
+                game,
+                &(game->room_ctx),
+                &(game->draw_ctx),
+                &(game->entity_ctx),
+                &(game->window_ctx),
+                game->entity_registry,
+                &(game->room_ctx.next_room),
 
-            if (game->room_ctx.current_room.room_drawitems[i] != -1) {
-                CS_DrawPoolRemove(&(game->draw_ctx), game->room_ctx.current_room.room_drawitems[i]);
-            }
 
-            if (game->room_ctx.current_room.room_tile_drawitems[i] != -1) {
-                CS_DrawPoolRemove(&(game->draw_ctx), game->room_ctx.current_room.room_tile_drawitems[i]);
-            }
-        }
+
+                , CS_DrawContext *draw_ctx, CS_EntityContext *entity_ctx, CS_WindowContext *window_ctx, CS_EntityTemplate *entity_registry, CS_Room *room, SDL_Texture *tileset)
 
         game->room_ctx.next_room = NULL;
     }
@@ -172,7 +175,13 @@ void CS_init_entity_ctx(CS_EntityContext* ctx, size_t pool_size) {
     }
 }
 
-void CS_init_window_ctx(CS_WindowContext* ctx, int width, int height, char* title) {
+void CS_init_window_ctx(
+        CS_WindowContext* ctx,
+        int width,
+        int height,
+        int target_fps,
+        char* title
+) {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         printf("shits fucked\n");
         exit(67);
@@ -198,12 +207,19 @@ void CS_init_window_ctx(CS_WindowContext* ctx, int width, int height, char* titl
     ctx->last_now = SDL_GetPerformanceCounter();
 }
 
-void CS_init_room_ctx(CS_RoomContext* ctx, int tile_arr_size) {
-    CS_LoadedRoom* loaded_room = CS_Alloc(sizeof(CS_LoadedRoom));
-    loaded_room->room_drawitems      = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
-    loaded_room->room_tile_drawitems = CS_Alloc(tile_arr_size * sizeof(CS_DrawItemID));
-    loaded_room->room_entities       = CS_Alloc(tile_arr_size * sizeof( CS_EntityID ));
-    loaded_room->collisions          = CS_Alloc(tile_arr_size * sizeof(  SDL_FRect  ));
+void CS_init_room_ctx(CS_RoomContext* ctx, int w, int h, int tile_size) {
+    ctx->tile_arr_size = (w / tile_size) * (h / tile_size);
+
+    CS_LoadedRoom* r = ctx->current_room;
+    r = CS_Alloc(sizeof(CS_LoadedRoom));
+    r->room_drawitems      = CS_Alloc(ctx->tile_arr_size * sizeof(CS_DrawItemID));
+    r->room_tile_drawitems = CS_Alloc(ctx->tile_arr_size * sizeof(CS_DrawItemID));
+    r->room_entities       = CS_Alloc(ctx->tile_arr_size * sizeof( CS_EntityID ));
+    r->collisions          = CS_Alloc(ctx->tile_arr_size * sizeof(  SDL_FRect  ));
+
+    ctx->w = w;
+    ctx->h = h;
+    ctx->tile_size = tile_size;
 }
 
 void CS_InitGame(
@@ -213,18 +229,10 @@ void CS_InitGame(
         size_t draw_pool_size, size_t entity_pool_size,
         int tile_size, int target_fps
 ) {
-    CS_init_window_ctx(&game->window_ctx, width, height, title);
     CS_init_entity_ctx(&game->entity_ctx, entity_pool_size);
+    CS_init_window_ctx(&game->window_ctx, width, height, target_fps, title);
+    CS_init_room_ctx  (&game->room_ctx  , width, height, tile_size);
     CS_init_draw_ctx  (&game->draw_ctx  , draw_pool_size);
-    CS_init_room_ctx  (
-            &game->room_ctx,
-            (game->window_ctx.height / tile_size) * (game->window_ctx.width / tile_size)
-    );
-
-    game->tilemap_cfg.w = game->window_ctx.width;
-    game->tilemap_cfg.h = game->window_ctx.height;
-    game->tilemap_cfg.tile_size = tile_size;
-    game->window_ctx.target_fps = target_fps;
 
     game->window_ctx.base_path = (char*)CS_Alloc(128 * sizeof(char));
     strncpy(game->window_ctx.base_path, SDL_GetBasePath(), 128);

@@ -17,13 +17,8 @@ typedef struct {
 } CS_TileMap;
 
 typedef struct {
-    int tile_size;
-    int w;
-    int h;
-} CS_TileMapConfig;
-
-typedef struct {
     CS_TileMap* tilemap;
+    SDL_Texture* tileset;
     int* collision_map;
     int* entity_templates;
     char** draw_item_paths;
@@ -37,24 +32,17 @@ typedef struct {
 } CS_LoadedRoom;
 
 typedef struct {
-    CS_LoadedRoom current_room;
-    CS_Bool  room_change_pending;
+    CS_LoadedRoom* current_room;
     CS_Room* next_room;
+    CS_Bool  room_change_pending;
+
+    int tile_size;
+    int tile_arr_size;
+    int w;
+    int h;
 } CS_RoomContext;
 
-CS_Room* CS_CreateRoom(CS_TileMapConfig* cfg, char* filename);
-
-void CS_LoadRoom(
-        CS_Game*           game,
-        CS_DrawContext*    draw_ctx,
-        CS_EntityContext*  entity_ctx,
-        CS_WindowContext*  window_ctx,
-        CS_RoomContext*    room_ctx,
-        CS_EntityTemplate* entity_registry,
-
-        CS_Room* room,
-        CS_TileMapConfig* cfg,
-        SDL_Texture* tileset
-);
+CS_Room* CS_CreateRoom(CS_RoomContext* ctx, char* filename);
+void CS_ChangeRoom    (CS_RoomContext* ctx, CS_Room* next_room);
 
 #endif

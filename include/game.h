@@ -13,7 +13,7 @@ typedef struct CS_Game {
     CS_EntityContext entity_ctx;
     CS_RoomContext   room_ctx;
 
-    CS_TileMapConfig tilemap_cfg;
+    CS_EntityTemplate* entity_registry;
 
     uint8_t keys_now   [SDL_NUM_SCANCODES];
     uint8_t keys_notnow[SDL_NUM_SCANCODES];
