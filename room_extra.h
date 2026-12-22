@@ -1,5 +1,7 @@
 #include <stdio.h>
 
+void CS_read_file(FILE* file, int* output_arr, int arr_size);
+
 void CS_read_file(FILE* file, int* output_arr, int arr_size) {
     int buffer_idx = 0;
     int tile_idx   = 0;
@@ -34,3 +36,5 @@ void CS_read_file(FILE* file, int* output_arr, int arr_size) {
         buffer_idx++;
     }
 }
+
+

@@ -1,6 +1,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
+#include <SDL2/SDL_render.h>
 #include <room.h>
 #include <extra/room_extra.h>
 
@@ -45,7 +46,11 @@ CS_Bool CS_get_header(FILE* file, char* header) {
     return found;
 }
 
-void CS_read_file(FILE* file, int* output_arr, int arr_size) {
+void CS_read_file(
+        FILE* file,
+        int* output_arr,
+        int arr_size
+) {
     int buffer_idx = 0;
     int tile_idx   = 0;
 
@@ -92,7 +97,11 @@ void CS_read_file(FILE* file, int* output_arr, int arr_size) {
 
 
 CS_TileMap* CS_create_tilemap(CS_RoomContext* ctx, FILE* room_file) {
-    CS_get_header(room_file, CS_HEADER_TILEMAP);
+    if (CS_get_header(room_file, CS_HEADER_TILEMAP) == CS_False) {
+        printf("nope bruv");
+        exit(1);
+    }
+
     int* tiles = CS_Alloc(sizeof(int) * ctx->tile_arr_size);
 
     CS_read_file(room_file, tiles, ctx->tile_arr_size);
@@ -107,7 +116,10 @@ CS_TileMap* CS_create_tilemap(CS_RoomContext* ctx, FILE* room_file) {
 }
 
 char** CS_create_draw_item_map(CS_RoomContext* ctx, FILE* room_file) {
-    CS_get_header(room_file, CS_HEADER_DRAWITEM);
+    if (CS_get_header(room_file, CS_HEADER_DRAWITEM) == CS_False) {
+        printf("nope bravy");
+        exit(1);
+    }
 
     int buffer_idx    = 0;
     int path_idx      = 0;
@@ -158,7 +170,11 @@ char** CS_create_draw_item_map(CS_RoomContext* ctx, FILE* room_file) {
 int* CS_create_generic_map(CS_RoomContext* ctx, FILE* room_file, char* header) {
     int* map          = CS_Alloc(ctx->tile_arr_size * sizeof(int));
 
-    CS_get_header(room_file, header);
+    if (CS_get_header(room_file, header) == CS_False) {
+        printf("nope brav");
+        exit(1);
+    }
+
     CS_read_file(room_file, map, ctx->tile_arr_size);
 
     return map;
@@ -176,14 +192,39 @@ int* CS_create_generic_map(CS_RoomContext* ctx, FILE* room_file, char* header) {
 */
 
 
-CS_Room* CS_CreateRoom(CS_RoomContext* ctx, char* filename) {
+CS_Room* CS_CreateRoom(
+        CS_RoomContext* room_ctx,
+        CS_WindowContext* window_ctx,
+        char* filename
+) {
     FILE* room_file = CS_OpenFile(filename, "r");
     CS_Room* room   = CS_Alloc(sizeof(CS_Room));
 
-    room->tilemap          = CS_create_tilemap      (ctx, room_file);
-    room->draw_item_paths  = CS_create_draw_item_map(ctx, room_file);
-    room->collision_map    = CS_create_generic_map  (ctx, room_file, CS_HEADER_COLLISION);
-    room->entity_templates = CS_create_generic_map  (ctx, room_file, CS_HEADER_ENTITY   );
+    char line[128];
+    fgets(line, sizeof(line) / sizeof(line[0]), room_file);
+    line[strcspn(line, "\n")] = '\0';
+
+    if (strcmp("CS_ROOM_FILE", line)) {
+        printf("bzzzt! wrong answer\n");
+        exit(1);
+    }
+
+    fgets(line, sizeof(line) / sizeof(line[0]), room_file);
+    line[strcspn(line, "\n")] = '\0';
+
+    SDL_DestroyTexture(room_ctx->tileset);
+    room_ctx->tileset = CS_LoadSprite(line, window_ctx);
+
+    int buffer[2];
+    CS_read_file(room_file, buffer, sizeof(buffer) / sizeof(buffer[0]));
+
+    room_ctx->w = buffer[0];
+    room_ctx->h = buffer[1];
+
+    room->tilemap          = CS_create_tilemap      (room_ctx, room_file);
+    room->draw_item_paths  = CS_create_draw_item_map(room_ctx, room_file);
+    room->collision_map    = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_COLLISION);
+    room->entity_templates = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_ENTITY   );
 
     CS_CloseFile(room_file);
 
@@ -318,7 +359,7 @@ void CS_load_entity_template_map(
     }
 
 
-    CS_Free(room_entity_ids);
+    CS_Free(entity_templates);
 }
 
 /*

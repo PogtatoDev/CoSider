@@ -1,5 +1,10 @@
+#ifndef __CS_ROOM_EXTRA__
+#define __CS_ROOM_EXTRA__
+
 #include <SDL2/SDL.h>
 #include "../room.h"
+
+#include <stdio.h>
 
 #define CS_ROOM_SEPERATOR '|'
 
@@ -64,3 +69,5 @@ void CS_unload_room(
         CS_EntityContext*  entity_ctx,
         CS_RoomContext*    room_ctx
 );
+
+#endif

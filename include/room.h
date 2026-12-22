@@ -2,9 +2,11 @@
 #define __CS_ROOM__
 
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_render.h>
 
 #include "entity.h"
 #include "drawitem.h"
+#include "windowctx.h"
 
 typedef struct CS_Game CS_Game;
 
@@ -18,7 +20,7 @@ typedef struct {
 
 typedef struct {
     CS_TileMap* tilemap;
-    SDL_Texture* tileset;
+
     int* collision_map;
     int* entity_templates;
     char** draw_item_paths;
@@ -34,6 +36,7 @@ typedef struct {
 typedef struct {
     CS_LoadedRoom* current_room;
     CS_Room* next_room;
+    SDL_Texture* tileset;
     CS_Bool  room_change_pending;
 
     int tile_size;
@@ -42,7 +45,12 @@ typedef struct {
     int h;
 } CS_RoomContext;
 
-CS_Room* CS_CreateRoom(CS_RoomContext* ctx, char* filename);
+CS_Room* CS_CreateRoom(
+        CS_RoomContext* room_ctx,
+        CS_WindowContext* window_ctx,
+        char* filename
+);
+
 void CS_ChangeRoom    (CS_RoomContext* ctx, CS_Room* next_room);
 
 #endif

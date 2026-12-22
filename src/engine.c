@@ -65,11 +65,10 @@ void CS_Update(CS_Game* game) {
                 &(game->entity_ctx),
                 &(game->window_ctx),
                 game->entity_registry,
-                &(game->room_ctx.next_room),
+                game->room_ctx.next_room,
+                game->room_ctx.tileset
+        );
 
-
-
-                , CS_DrawContext *draw_ctx, CS_EntityContext *entity_ctx, CS_WindowContext *window_ctx, CS_EntityTemplate *entity_registry, CS_Room *room, SDL_Texture *tileset)
 
         game->room_ctx.next_room = NULL;
     }
