@@ -7,6 +7,7 @@
 #include "structs.h"
 #include "global_variables.h"
 #include "grid.c"
+#include "utils.c"
 
 void save_to_file(FILE* output_file, Tile* tiles) {
     rewind(output_file);

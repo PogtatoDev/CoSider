@@ -2,6 +2,7 @@
 #include "room.h"
 #include "utils.h"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_render.h>
 #include <stdlib.h>
 
 #include <engine.h>
@@ -21,7 +22,14 @@ void CS_PollEvents(CS_Game* game) {
     const uint8_t* texas = SDL_GetKeyboardState(NULL);
     memcpy(game->keys_now, texas, SDL_NUM_SCANCODES);
 
-    game->mouse_state = SDL_GetMouseState(&(game->window_ctx.mouse_pos.x), &(game->window_ctx.mouse_pos.y));
+    int x, y;
+    game->window_ctx.mouse_state = SDL_GetMouseState(&x, &y);
+    SDL_RenderWindowToLogical(
+            game->window_ctx.renderer,
+            x, y,
+            &(game->window_ctx.mouse_pos.x),
+            &(game->window_ctx.mouse_pos.y)
+    );
 }
 
 void CS_Update(CS_Game* game) {
@@ -33,7 +41,7 @@ void CS_Update(CS_Game* game) {
     if (game->window_ctx.dt > 0.05f) game->window_ctx.dt = 0.05f;
 
     for (size_t i = 0; i < game->entity_ctx.active_entities; i++) {
-        if (!(game->entity_ctx.entity_pool[i].flags & CS_ENTITY_ACTIVE)) continue;
+        if (!(game->entity_ctx.sorted_pool[i]->flags & CS_ENTITY_ACTIVE)) continue;
 
         CS_Entity* current_entity = &game->entity_ctx.entity_pool[i];
 
@@ -161,6 +169,7 @@ void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
     for (int i = 0; i < ctx->draw_pool_size; i++) {
         ctx->draw_pool[i].flags = 0;
         ctx->draw_pool[i].id = i;
+        ctx->sorted_pool[i] = &ctx->draw_pool[i];
     }
 }
 
@@ -190,6 +199,7 @@ void CS_init_window_ctx(
     }
 
     IMG_Init(IMG_INIT_PNG);
+    IMG_Init(IMG_INIT_JPG);
 
     ctx->window = SDL_CreateWindow(
             title,
@@ -207,6 +217,9 @@ void CS_init_window_ctx(
     SDL_GetDesktopDisplayMode(-1, &ctx->display_mode);
 
     ctx->last_now = SDL_GetPerformanceCounter();
+
+    ctx->base_path = (char*)CS_Alloc(128 * sizeof(char));
+    strncpy(ctx->base_path, SDL_GetBasePath(), 128);
 }
 
 void CS_init_room_ctx(CS_RoomContext* ctx, int w, int h, int tile_size) {
@@ -219,6 +232,11 @@ void CS_init_room_ctx(CS_RoomContext* ctx, int w, int h, int tile_size) {
     r->room_entities       = CS_Alloc(ctx->tile_arr_size * sizeof( CS_EntityID ));
     r->collisions          = CS_Alloc(ctx->tile_arr_size * sizeof(  SDL_FRect  ));
 
+    memset(r->room_drawitems     , -1, ctx->tile_arr_size * sizeof(CS_DrawItemID));
+    memset(r->room_tile_drawitems, -1, ctx->tile_arr_size * sizeof(CS_DrawItemID));
+    memset(r->room_entities      , -1, ctx->tile_arr_size * sizeof( CS_EntityID ));
+    memset(r->collisions         , -1, ctx->tile_arr_size * sizeof(  SDL_FRect  ));
+
     ctx->w = w;
     ctx->h = h;
     ctx->tile_size = tile_size;
@@ -229,16 +247,15 @@ void CS_InitGame(
         int width, int height,
         char* title,
         size_t draw_pool_size, size_t entity_pool_size,
-        int tile_size, int target_fps
+        int tile_size, int target_fps,
+        CS_EntityTemplate* entity_regsitry
 ) {
     CS_init_entity_ctx(&game->entity_ctx, entity_pool_size);
     CS_init_window_ctx(&game->window_ctx, width, height, target_fps, title);
     CS_init_room_ctx  (&game->room_ctx  , width, height, tile_size);
     CS_init_draw_ctx  (&game->draw_ctx  , draw_pool_size);
 
-    game->window_ctx.base_path = (char*)CS_Alloc(128 * sizeof(char));
-    strncpy(game->window_ctx.base_path, SDL_GetBasePath(), 128);
-
+    game->entity_registry = entity_regsitry;
     game->is_open = 1;
 }
 

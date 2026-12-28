@@ -57,11 +57,6 @@ void CS_read_file(
     char buffer[4];
     int c;
     while ((c = fgetc(file)) != EOF && tile_idx < arr_size) {
-        if (buffer_idx >= (sizeof(buffer) / sizeof(buffer[0])) - 1) {
-            printf("Do you really need a tileset with over 999 tiles man\n");
-            exit(1);
-        }
-
         if (isspace((char)c)) continue;
         if ((char)c == CS_ROOM_SEPERATOR) {
             if (tile_idx > arr_size) {
@@ -79,6 +74,12 @@ void CS_read_file(
 
             continue;
         }
+
+        if (buffer_idx >= (sizeof(buffer) / sizeof(buffer[0])) - 1) {
+            printf("Do you really need a tileset with over 999 tiles man\n");
+            exit(1);
+        }
+
 
         buffer[buffer_idx] = c;
         buffer_idx++;
@@ -133,11 +134,6 @@ char** CS_create_draw_item_map(CS_RoomContext* ctx, FILE* room_file) {
 
     int c;
     while ((c = fgetc(room_file)) != EOF && path_idx < ctx->tile_arr_size) {
-        if (buffer_idx >= (sizeof(buffer) / sizeof(buffer[0])) - 1) {
-            printf("Do you really need a path with over 256 characters man\n");
-            exit(1);
-        }
-
         if (isspace((char)c)) continue;
         if ((char)c == CS_ROOM_SEPERATOR) {
             if (path_idx > ctx->tile_arr_size) {
@@ -158,6 +154,11 @@ char** CS_create_draw_item_map(CS_RoomContext* ctx, FILE* room_file) {
             buffer_idx = 0;
 
             continue;
+        }
+
+        if (buffer_idx >= (sizeof(buffer) / sizeof(buffer[0])) - 1) {
+            printf("Do you really need a path with over 256 characters man\n");
+            exit(1);
         }
 
         buffer[buffer_idx] = c;
@@ -298,7 +299,11 @@ void CS_load_drawitem_map(
         CS_DrawItemID* room_drawitems
 ) {
     for (int i = 0; i < room_ctx->tile_arr_size; i++) {
-        if (draw_item_map[i] == NULL) continue;
+        if (draw_item_map[i] == NULL) {
+            room_drawitems[i] = -1;
+            continue;
+        }
+
         SDL_Texture* sprite = CS_LoadSprite(draw_item_map[i], window_ctx);
 
         int col = i % (room_ctx->w / room_ctx->tile_size);
@@ -433,7 +438,11 @@ void CS_unload_room(
 ) {
     for (int i = 0; i < room_ctx->tile_arr_size; i++) {
         if (room_ctx->current_room->room_entities[i] != -1) {
-            CS_EntityRemove(entity_ctx, room_ctx->current_room->room_entities[i]);
+            CS_EntityRemove(
+                    entity_ctx,
+                    draw_ctx,
+                    room_ctx->current_room->room_entities[i]
+            );
         }
 
         if (room_ctx->current_room->room_drawitems[i] != -1) {

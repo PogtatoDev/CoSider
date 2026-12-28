@@ -15,7 +15,7 @@ int CS_cmp_z_idx(const void* a, const void* b) {
 }
 
 
-int CS_find_empty_slot(CS_DrawContext* ctx) {
+static inline int CS_find_empty_slot(CS_DrawContext* ctx) {
     int idx = -1;
     for (int i = ctx->active_draw_items; i < ctx->draw_pool_size; i++) {
         if (!(ctx->draw_pool[i].flags & CS_DRAWITEM_ACTIVE)) {

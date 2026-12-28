@@ -29,4 +29,10 @@ CS_Bool CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode ke
 
 CS_Bool CS_IsMouseButtonDown(int mouse_state, int button_mask);
 
+SDL_Point  CS_FPointToPoint(SDL_FPoint p);
+SDL_FPoint CS_PointToFPoint(SDL_Point  p);
+
+SDL_Rect  CS_FRectToRect(SDL_FRect r);
+SDL_FRect CS_RectToFRect(SDL_Rect  r);
+
 #endif

@@ -5,9 +5,9 @@
 #include "global_variables.h"
 #include "structs.h"
 
-int position_to_index(SDL_Point position) {
-    int tile_x = (int)(position.x / TILE_SIZE);
-    int tile_y = (int)(position.y / TILE_SIZE);
+int position_to_index(SDL_FPoint position) {
+    int tile_x = (position.x / TILE_SIZE);
+    int tile_y = (position.y / TILE_SIZE);
     return tile_y * COLUMNS + tile_x;
 }
 

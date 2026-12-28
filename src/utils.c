@@ -67,3 +67,35 @@ CS_Bool CS_IsKeyPressed(uint8_t* keys_now, uint8_t* keys_notnow, SDL_Scancode ke
 CS_Bool CS_IsMouseButtonDown(int mouse_state, int button_mask) {
     return mouse_state & button_mask;
 }
+
+SDL_Point CS_FPointToPoint(SDL_FPoint p) {
+    return (SDL_Point) {
+        .x = p.x,
+        .y = p.y
+    };
+}
+
+SDL_FPoint CS_PointToFPoint(SDL_Point p) {
+    return (SDL_FPoint) {
+        .x = p.x,
+        .y = p.y
+    };
+}
+
+SDL_Rect CS_FRectToRect(SDL_FRect r) {
+    return (SDL_Rect) {
+        .x = r.x,
+        .y = r.y,
+        .w = r.w,
+        .h = r.h
+    };
+}
+
+SDL_FRect CS_RectToFRect(SDL_Rect r) {
+    return (SDL_FRect) {
+        .x = r.x,
+        .y = r.y,
+        .w = r.w,
+        .h = r.h
+    };
+}

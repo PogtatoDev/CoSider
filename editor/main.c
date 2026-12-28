@@ -17,11 +17,11 @@ void save_to_file(FILE* output_file, CellHandler* state) {
     fprintf(output_file, "CS_ROOM_FILE\n");
     fprintf(output_file, "TILEMAP:\n");
 
-    fprintf(output_file, "%d", state->tiles[0].n);
+    fprintf(output_file, "%d", state->cells[0].tile.n);
     for (int i = 1; i < TILE_N; i++) {
         fputc('|', output_file);
         if (i % COLUMNS == 0) fputc('\n', output_file);
-        fprintf(output_file, "%d", tiles[i].n);
+        fprintf(output_file, "%d", state->cells[i].tile.n);
     }
 
     fflush(output_file);
@@ -49,7 +49,7 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
     if (KEY_PRESSED(SDL_SCANCODE_D)) owner->mode = EDITOR_MODE_DRAWITEM;
     if (KEY_PRESSED(SDL_SCANCODE_C)) owner->mode = EDITOR_MODE_COLLISION;
 
-    if (CS_IsMouseButtonDown(game->mouse_state, SDL_BUTTON_LMASK)) {
+    if (CS_IsMouseButtonDown(game->window_ctx.mouse_state, SDL_BUTTON_LMASK)) {
         switch (owner->mode) {
             case EDITOR_MODE_TILE:
               cell->tile.n = owner->current_n;
