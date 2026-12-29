@@ -1,3 +1,4 @@
+#include <SDL2/SDL_render.h>
 #include <drawpool.h>
 #include <engine.h>
 #include <stdio.h>
@@ -9,7 +10,17 @@
 #include "grid.c"
 #include "utils.c"
 
-#define KEY_PRESSED(key) CS_IsKeyPressed(game->keys_now, game->keys_notnow, key)
+#define KEY_PRESSED(key) CS_IsKeyPressed(game->window_ctx.keys_now, game->window_ctx.keys_notnow, key)
+
+typedef enum {
+    TEMPLATE_CELL_HANDLER,
+    TEMPLATE_TILE_DISPLAY
+} template_idxs;
+
+CS_EntityTemplate entity_registry[] = {
+    [TEMPLATE_CELL_HANDLER] = { 0 },
+    [TEMPLATE_TILE_DISPLAY] = { 0 }
+};
 
 void save_to_file(FILE* output_file, CellHandler* state) {
     rewind(output_file);
@@ -112,9 +123,13 @@ int main(int argc, char** argv) {
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
     CS_InitGame(
             game,
-            WINDOW_W, WINDOW_H,
+            WINDOW_W,
+            WINDOW_H,
             "CoSider Level Editor",
-            2048, 1024, TILE_SIZE, 144, entity_regi);
+            2048, 1024,
+            TILE_SIZE,
+            144
+    );
 
     SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
     FILE* output_file    = fopen(argv[2], "r+");
