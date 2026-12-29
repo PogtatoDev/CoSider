@@ -1,8 +1,12 @@
 # !! makefile shamelessly stolen from https://github.com/TheNetAdmin/Makefile-Templates/ !!
 #
 # tool macros
+
+
+
 CC             := clang
-CFLAGS         := --shared -lSDL2_image -lSDL2 -Iinclude -fPIC
+CFLAGS         := -Iinclude
+LIKELIBRARYFLA := --shared -lSDL2_image -lSDL2
 DBGFLAGS       := -g -O0
 COBJFLAGS      := $(CFLAGS) -c
 
@@ -11,9 +15,16 @@ OBJ_PATH       := obj
 SRC_PATH       := src
 DBG_PATH       := debug
 
-TARGET_NAME    := libCoSider.so
+ifneq ($(OS),Windows_NT)
+    CFLAGS += -fPIC
+	TARGET_NAME := libCoSider.so
+else
+	TARGET_NAME := libCoSider.dll
+endif
+
 TARGET         := $(BIN_PATH)/$(TARGET_NAME)
 TARGET_DEBUG   := $(DBG_PATH)/$(TARGET_NAME)
+
 
 # src files &   obj files
 SRC            := $(foreach x, $(SRC_PATH), $(wildcard $(addprefix $(x)/*,.c*)))
@@ -22,6 +33,7 @@ OBJ_DEBUG      := $(addprefix $(DBG_PATH)/, $(addsuffix .o, $(notdir $(basename 
 
 GAME_SRC_NAME  := example/game.c
 GAME_TARGET    := main.out
+
 
 # clean files list
 DISTCLEAN_LIST := $(OBJ) \
@@ -36,7 +48,7 @@ default: makedir all
 
 # non-phony targets
 $(TARGET): $(OBJ)
-	$(CC) -o $@ $(OBJ) $(CFLAGS)
+	$(CC) -o $@  $(OBJ) $(LIKELIBRARYFLA) $(CFLAGS)
 
 $(OBJ_PATH)/%.o: $(SRC_PATH)/%.c*
 	$(CC) $(COBJFLAGS) -o $@ $<
@@ -45,7 +57,8 @@ $(DBG_PATH)/%.o: $(SRC_PATH)/%.c*
 	$(CC) $(COBJFLAGS) $(DBGFLAGS) -o $@ $<
 
 $(TARGET_DEBUG): $(OBJ_DEBUG)
-	$(CC) $(CFLAGS) $(DBGFLAGS) $(OBJ_DEBUG) -o $@
+	$(CC)  $(OBJ_DEBUG) $(LIKELIBRARYFLA) $(CFLAGS) $(DBGFLAGS)   -o $@
+
 
 # phony rules
 .PHONY: makedir

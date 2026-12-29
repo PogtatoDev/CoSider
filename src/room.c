@@ -1,14 +1,15 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
 
-#include <SDL2/SDL_render.h>
 #include <room.h>
 #include <extra/room_extra.h>
 
 #include <utils.h>
 #include <entity.h>
 #include <drawpool.h>
-#include <stdio.h>
 #include <windowctx.h>
 #include <utils.h>
 

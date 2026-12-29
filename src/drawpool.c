@@ -1,4 +1,5 @@
 #include <SDL2/SDL.h>
+#include <stdio.h>
 
 #include <drawitem.h>
 #include <drawpool.h>
@@ -13,7 +14,6 @@ int CS_cmp_z_idx(const void* a, const void* b) {
 
     return (item1->z_idx - item2->z_idx);
 }
-
 
 static inline int CS_find_empty_slot(CS_DrawContext* ctx) {
     int idx = -1;

@@ -5,6 +5,8 @@
 *.ttf
 #i odnt know why i put webm im not using fuckign webm bro
 
+*.clangd
+.clangd
 
 
 main
@@ -72,3 +74,5 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+*.txt

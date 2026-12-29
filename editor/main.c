@@ -1,4 +1,3 @@
-#include <SDL2/SDL_render.h>
 #include <drawpool.h>
 #include <engine.h>
 #include <stdio.h>
@@ -111,7 +110,11 @@ int main(int argc, char** argv) {
     TILE_N   = COLUMNS * ROWS;
 
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
-    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider Level Editor", 2048, 1024, TILE_SIZE, 144);
+    CS_InitGame(
+            game,
+            WINDOW_W, WINDOW_H,
+            "CoSider Level Editor",
+            2048, 1024, TILE_SIZE, 144, entity_regi);
 
     SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
     FILE* output_file    = fopen(argv[2], "r+");
