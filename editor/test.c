@@ -12,8 +12,9 @@ CS_EntityTemplate entity_registry[] = {
     }
 };
 
-void init_registry(CS_Game* game) {
-    entity_registry[1].sprite = CS_LoadSprite("../example/assets/sprite/hi.png", &(game->window_ctx));
+void init_registry(CS_Game* game)
+{
+    game->entity_registry[1].sprite = CS_LoadSprite("../example/assets/sprite/hi.png", &(game->window_ctx));
 }
 
 int main(void)
@@ -26,6 +27,9 @@ int main(void)
             1024, 256, 20, 144,
             entity_registry
     );
+
+    init_registry(game);
+    SDL_RenderSetScale(game->window_ctx.renderer, 0.1f, 0.1f);
 
     CS_Room* room = CS_CreateRoom(
             &game->room_ctx,

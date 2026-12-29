@@ -12,7 +12,7 @@
 #include <drawpool.h>
 
 void CS_PollEvents(CS_Game* game) {
-    memcpy(game->keys_notnow, game->keys_now, SDL_NUM_SCANCODES);
+    memcpy(game->window_ctx.keys_notnow, game->window_ctx.keys_now, SDL_NUM_SCANCODES);
 
     while (SDL_PollEvent(&game->window_ctx.event)) {
         if (game->window_ctx.event.type == SDL_QUIT) {
@@ -21,7 +21,7 @@ void CS_PollEvents(CS_Game* game) {
     }
 
     const uint8_t* texas = SDL_GetKeyboardState(NULL);
-    memcpy(game->keys_now, texas, SDL_NUM_SCANCODES);
+    memcpy(game->window_ctx.keys_now, texas, SDL_NUM_SCANCODES);
 
     int x, y;
     game->window_ctx.mouse_state = SDL_GetMouseState(&x, &y);
@@ -215,6 +215,7 @@ void CS_init_window_ctx(
     ctx->width = width;
 
     SDL_RenderSetLogicalSize(ctx->renderer, width, height);
+    SDL_RenderSetIntegerScale(ctx->renderer, SDL_TRUE);
     SDL_GetDesktopDisplayMode(-1, &ctx->display_mode);
 
     ctx->last_now = SDL_GetPerformanceCounter();
@@ -257,7 +258,7 @@ void CS_InitGame(
     CS_init_draw_ctx  (&game->draw_ctx  , draw_pool_size);
 
     game->entity_registry = entity_regsitry;
-    game->is_open = 1;
+    game->is_open = CS_True;
 }
 
 void CS_SetTargetFPS(CS_Game* game, int target_fps) {

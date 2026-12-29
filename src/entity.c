@@ -80,18 +80,13 @@ CS_EntityID CS_entity_finalize_creation(
 }
 
 CS_EntityID CS_EntityCreate(
-        CS_Game* game,
+        CS_Game*          game,
         CS_EntityContext* entity_ctx,
-        CS_DrawContext* draw_ctx,
+        CS_DrawContext*   draw_ctx,
 
         SDL_FRect* dest_rect,
 
-        CS_Flags draw_item_flags,
-        int z_idx,
-
-        CS_EntityTemplate* template,
-
-        void* owner
+        CS_EntityTemplate* template
 ) {
     int idx = CS_find_empty_slot(entity_ctx);
 
@@ -100,16 +95,16 @@ CS_EntityID CS_EntityCreate(
             template->sprite,
             NULL,
             dest_rect,
-            z_idx,
-            draw_item_flags
+            template->z_idx,
+            template->draw_item_flags
     );
 
     SDL_FRect* rect = &CS_DrawPoolGetItemFromID(draw_ctx, draw_item_id)->rect;
     return CS_entity_finalize_creation(
             &(entity_ctx->entity_pool[idx]),
             rect,
-            draw_item_id, template->flags,
-            template->ready_func, template->update_func, owner,
+            draw_item_id, template->entity_flags,
+            template->ready_func, template->update_func, template->owner,
             entity_ctx, game
     );
 }

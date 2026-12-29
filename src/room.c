@@ -357,9 +357,7 @@ void CS_load_entity_template_map(
 
         room_entity_ids[i] = CS_EntityCreate(
                 game, entity_ctx, draw_ctx,
-                &dest_rect, CS_FLAGS_NONE, 2,
-                &entity_registry[entity_templates[i]],
-                NULL
+                &dest_rect, &entity_registry[entity_templates[i]]
         );
 
     }

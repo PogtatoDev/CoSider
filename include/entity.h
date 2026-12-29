@@ -42,26 +42,25 @@ typedef struct {
 typedef struct {
     CS_ReadyFn   ready_func;
     CS_UpdateFn  update_func;
+
     SDL_Texture* sprite;
 
-    CS_Flags flags;
+    CS_Flags entity_flags;
+    CS_Flags draw_item_flags;
+
+    int z_idx;
+    void* owner;
 } CS_EntityTemplate;
 
 CS_Entity* CS_EntityGetFromID(CS_EntityContext* ctx, CS_EntityID id);
 
 CS_EntityID CS_EntityCreate(
-        CS_Game* game,
+        CS_Game*          game,
         CS_EntityContext* entity_ctx,
-        CS_DrawContext* draw_ctx,
+        CS_DrawContext*   draw_ctx,
 
         SDL_FRect* dest_rect,
-
-        CS_Flags draw_item_flags,
-        int z_idx,
-
-        CS_EntityTemplate* template,
-
-        void* owner
+        CS_EntityTemplate* template
 );
 
 void CS_EntityRemove   (CS_EntityContext* ctx, CS_DrawContext* draw_ctx, CS_EntityID entity);
