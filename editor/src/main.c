@@ -9,10 +9,12 @@
 #include "global_variables.h"
 #include "grid.c"
 #include "utils.c"
+#include "utils.h"
 
 #define KEY_PRESSED(key) CS_IsKeyPressed(game->window_ctx.keys_now, game->window_ctx.keys_notnow, key)
 
 typedef enum {
+    TEMPLATE_EMPTY,
     TEMPLATE_CELL_HANDLER,
     TEMPLATE_TILE_DISPLAY
 } template_idxs;
@@ -105,7 +107,7 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
     }
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char* argv[]) {
     if (argc != 6) {
         printf("usage: %s <tileset file> <tilemap file> <tile size> <columns> <rows>\n", argv[0]);
         exit(1);
@@ -128,21 +130,23 @@ int main(int argc, char** argv) {
             "CoSider Level Editor",
             2048, 1024,
             TILE_SIZE,
-            144
+            144, entity_registry
     );
 
     SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
     FILE* output_file    = fopen(argv[2], "r+");
-    CS_TileMap* tilemap  = NULL;
-    // CS_Room* room = NULL;
+    CS_Room* editor      = CS_CreateRoom(&(game->room_ctx), &(game->window_ctx), "editor.room");
+    CS_ChangeRoom(&(game->room_ctx), editor);
+
+    CS_Room* room = NULL;
 
     if (output_file == NULL) {
         output_file = CS_OpenFile(argv[2], "w+");
     }
 
-    tilemap = CS_create_tilemap(&(game->room_ctx), output_file);
-    // room = CS_CreateRoom(&(game->room_ctx), &(game->window_ctx), output_file);
-    // this si gonna get updated when i have a full fucking room file okay
+    room = CS_create_room_from_file(&(game->room_ctx), &(game->window_ctx), output_file);
+    // ~~this si gonna get updated when i have a full fucking room file okay~~
+    // it got updated!
 
     int w;
     SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);
@@ -151,12 +155,23 @@ int main(int argc, char** argv) {
     CS_DrawItemID* rows    = create_rows   (&(game->draw_ctx), game->window_ctx.width);
 
     CellHandler* cell_handler = CS_Alloc(sizeof(CellHandler));
-    cell_handler->cells       = CS_Alloc(tilemap->tile_arr_size * sizeof(Cell));
+    cell_handler->cells       = CS_Alloc(room->tilemap->tile_arr_size * sizeof(Cell));
+
+    entity_registry[TEMPLATE_CELL_HANDLER] = (CS_EntityTemplate) {
+        .update_func = cell_handler_update,
+        .owner = cell_handler
+    };
+
+    entity_registry[TEMPLATE_TILE_DISPLAY] = (CS_EntityTemplate) {
+        .sprite          = tileset,
+        .draw_item_flags = CS_DRAWITEM_ALWAYS_ON_TOP,
+        .owner           = cell_handler
+    };
 
     // load tiles from file
     for (int i = 0; i < TILE_N; i++) {
-        cell_handler->cells[i].tile.n = tilemap->tiles[i];
-        SDL_Rect src_rect = get_src_rect_from_n(tilemap->tiles[i], w);
+        cell_handler->cells[i].tile.n = room->tilemap->tiles[i];
+        SDL_Rect src_rect = get_src_rect_from_n(room->tilemap->tiles[i], w);
         cell_handler->cells[i].tile.id = CS_DrawPoolInsertSprite(
                 &(game->draw_ctx), tileset, &src_rect,
                 &(SDL_FRect) {
@@ -171,24 +186,6 @@ int main(int argc, char** argv) {
     cell_handler->current_n = 0;
     cell_handler->tileset_width = w;
     cell_handler->output_file   = output_file;
-    cell_handler->tile_display  = CS_EntityCreate(
-            game, &(game->entity_ctx), &(game->draw_ctx),
-            &(SDL_FRect) {
-                .x = 0, .y = 0,
-                .w = 1.5 * TILE_SIZE, .h = 1.5 * TILE_SIZE
-            },
-            CS_DRAWITEM_HAS_SRC_RECT | CS_DRAWITEM_ALWAYS_ON_TOP,
-            -1,
-            &(CS_EntityTemplate) { .sprite = tileset },
-            cell_handler
-    );
-
-    cell_handler->entity_id = CS_EntityCreate(
-            game, &(game->entity_ctx), &(game->draw_ctx),
-            NULL, CS_FLAGS_NONE, -1,
-            &(CS_EntityTemplate) { .update_func = cell_handler_update },
-            cell_handler
-    );
 
     while (game->is_open) {
         CS_Update(game);

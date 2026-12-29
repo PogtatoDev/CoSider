@@ -3,6 +3,7 @@
 
 #include <SDL2/SDL.h>
 #include "../room.h"
+#include "windowctx.h"
 
 #include <stdio.h>
 
@@ -69,5 +70,12 @@ void CS_unload_room(
         CS_EntityContext*  entity_ctx,
         CS_RoomContext*    room_ctx
 );
+
+CS_Room* CS_create_room_from_file(
+        CS_RoomContext* room_ctx,
+        CS_WindowContext* window_ctx,
+        FILE* file
+);
+
 
 #endif

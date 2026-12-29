@@ -458,3 +458,40 @@ void CS_ChangeRoom(CS_RoomContext* room_ctx, CS_Room* next_room) {
     room_ctx->next_room           = next_room;
     room_ctx->room_change_pending = CS_True;
 }
+
+
+CS_Room* CS_create_room_from_file(
+        CS_RoomContext* room_ctx,
+        CS_WindowContext* window_ctx,
+        FILE* room_file
+) {
+    CS_Room* room   = CS_Alloc(sizeof(CS_Room));
+
+    char line[128];
+    fgets(line, sizeof(line) / sizeof(line[0]), room_file);
+    line[strcspn(line, "\n")] = '\0';
+
+    if (strcmp("CS_ROOM_FILE", line)) {
+        printf("bzzzt! wrong answer\n");
+        exit(1);
+    }
+
+    fgets(line, sizeof(line) / sizeof(line[0]), room_file);
+    line[strcspn(line, "\n")] = '\0';
+
+    SDL_DestroyTexture(room_ctx->tileset);
+    room_ctx->tileset = CS_LoadSprite(line, window_ctx);
+
+    int buffer[2];
+    CS_read_file(room_file, buffer, sizeof(buffer) / sizeof(buffer[0]));
+
+    room_ctx->w = buffer[0];
+    room_ctx->h = buffer[1];
+
+    room->tilemap          = CS_create_tilemap      (room_ctx, room_file);
+    room->draw_item_paths  = CS_create_draw_item_map(room_ctx, room_file);
+    room->collision_map    = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_COLLISION);
+    room->entity_templates = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_ENTITY   );
+
+    return room;
+};
