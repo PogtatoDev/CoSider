@@ -13,13 +13,6 @@
 #include <windowctx.h>
 #include <utils.h>
 
-#define CS_ROOM_SEPERATOR '|'
-
-#define CS_HEADER_TILEMAP   "TILEMAP:"
-#define CS_HEADER_COLLISION "COLLISION:"
-#define CS_HEADER_ENTITY    "ENTITY:"
-#define CS_HEADER_DRAWITEM  "DRAWITEM:"
-
 /*
   (extra)
 
@@ -36,7 +29,7 @@ CS_Bool CS_get_header(FILE* file, char* header) {
     CS_Bool found = CS_False;
     char buffer[256];
     while (fgets(buffer, 256, file)) {
-        buffer[strcspn(buffer, "\n")] = '\0';
+        buffer[strcspn(buffer, "\r\n")] = '\0';
 
         if (strcmp(buffer, header) == 0) {
             found = CS_True;

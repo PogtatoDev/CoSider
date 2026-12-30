@@ -1,4 +1,5 @@
 #include <SDL2/SDL_render.h>
+#include <SDL2/SDL_video.h>
 #include <drawpool.h>
 #include <engine.h>
 #include <stdio.h>
@@ -107,20 +108,42 @@ void cell_handler_update(CS_ENTITY_UPDATE_ARGS) {
     }
 }
 
+void tile_display_ready(CS_ENTITY_READY_ARGS) {
+    CellHandler* owner = (CellHandler*)base->owner;
+    owner->tile_display = base->id;
+
+    CS_DrawItem* drawitem = CS_DrawPoolGetItemFromID(&(game->draw_ctx), base->draw_item_id);
+    drawitem->src_rect = get_src_rect_from_n(owner->current_n, owner->tileset_width);
+    base->dest_rect = (SDL_FRect) {
+        .x = 0, .y = 0,
+        .w = 1.5 * TILE_SIZE, .h = 1.5 * TILE_SIZE
+    };
+
+    printf("hi im the tile display and im ready\n");
+    printf("base->id = %d\n", base->id);
+}
+
 int main(int argc, char* argv[]) {
-    if (argc != 6) {
-        printf("usage: %s <tileset file> <tilemap file> <tile size> <columns> <rows>\n", argv[0]);
+    if (argc != 3) {
+        printf("usage: %s <room file> <tile size>\n", argv[0]);
         exit(1);
     }
 
-    TILE_SIZE = atoi(argv[3]);
-    COLUMNS   = atoi(argv[4]);
-    ROWS      = atoi(argv[5]);
+    TILE_SIZE = atoi(argv[2]);
 
-    WINDOW_W = COLUMNS * TILE_SIZE;
-    WINDOW_H = ROWS    * TILE_SIZE;
+    int dimensions[2];
+    FILE* output_file = fopen(argv[1], "r+");
+    if (output_file == NULL) output_file = CS_OpenFile(argv[1], "w+");
+    int c;
+    while ((c = fgetc(output_file)) != EOF && c != '\n');
+    while ((c = fgetc(output_file)) != EOF && c != '\n');
+    CS_read_file(output_file, dimensions, sizeof(dimensions) / sizeof(dimensions[0]));
+    rewind(output_file);
 
-    TILE_N   = COLUMNS * ROWS;
+    WINDOW_W = dimensions[0];
+    WINDOW_H = dimensions[1];
+    COLUMNS  = WINDOW_W / TILE_SIZE;
+    ROWS     = WINDOW_H / TILE_SIZE;
 
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
     CS_InitGame(
@@ -133,23 +156,12 @@ int main(int argc, char* argv[]) {
             144, entity_registry
     );
 
-    SDL_Texture* tileset = CS_LoadSprite(argv[1], &(game->window_ctx));
-    FILE* output_file    = fopen(argv[2], "r+");
-    CS_Room* editor      = CS_CreateRoom(&(game->room_ctx), &(game->window_ctx), "editor.room");
-    CS_ChangeRoom(&(game->room_ctx), editor);
-
-    CS_Room* room = NULL;
-
-    if (output_file == NULL) {
-        output_file = CS_OpenFile(argv[2], "w+");
-    }
-
-    room = CS_create_room_from_file(&(game->room_ctx), &(game->window_ctx), output_file);
+    CS_Room* room = CS_create_room_from_file(&(game->room_ctx), &(game->window_ctx), output_file);
     // ~~this si gonna get updated when i have a full fucking room file okay~~
     // it got updated!
 
     int w;
-    SDL_QueryTexture(tileset, NULL, NULL, &w, NULL);
+    SDL_QueryTexture(game->room_ctx.tileset, NULL, NULL, &w, NULL);
 
     CS_DrawItemID* columns = create_columns(&(game->draw_ctx), game->window_ctx.height);
     CS_DrawItemID* rows    = create_rows   (&(game->draw_ctx), game->window_ctx.width);
@@ -163,17 +175,32 @@ int main(int argc, char* argv[]) {
     };
 
     entity_registry[TEMPLATE_TILE_DISPLAY] = (CS_EntityTemplate) {
-        .sprite          = tileset,
-        .draw_item_flags = CS_DRAWITEM_ALWAYS_ON_TOP,
+        .ready_func      = tile_display_ready,
+        .sprite          = game->room_ctx.tileset,
+        .draw_item_flags = CS_DRAWITEM_ALWAYS_ON_TOP | CS_DRAWITEM_HAS_SRC_RECT,
         .owner           = cell_handler
     };
+
+    FILE* editor_file    = CS_OpenFile("editor.entitymap", "r");
+    int* editor          = CS_create_generic_map(&(game->room_ctx), editor_file, CS_HEADER_ENTITY);
+    CS_CloseFile(editor_file);
+
+    int* temp = CS_Alloc(1024 * 10);
+    CS_load_entity_template_map(
+            game,
+            &(game->room_ctx),
+            &(game->draw_ctx),
+            &(game->entity_ctx),
+            editor, entity_registry, temp
+    );
+    CS_Free(temp);
 
     // load tiles from file
     for (int i = 0; i < TILE_N; i++) {
         cell_handler->cells[i].tile.n = room->tilemap->tiles[i];
         SDL_Rect src_rect = get_src_rect_from_n(room->tilemap->tiles[i], w);
         cell_handler->cells[i].tile.id = CS_DrawPoolInsertSprite(
-                &(game->draw_ctx), tileset, &src_rect,
+                &(game->draw_ctx), game->room_ctx.tileset, &src_rect,
                 &(SDL_FRect) {
                     .x =       (i * TILE_SIZE) % WINDOW_W,
                     .y = (int)((i * TILE_SIZE) / WINDOW_W) * TILE_SIZE,

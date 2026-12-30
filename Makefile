@@ -16,7 +16,7 @@ SRC_PATH       := src
 DBG_PATH       := debug
 
 ifneq ($(OS),Windows_NT)
-    CFLAGS += -fPIC
+    COBJFLAGS += -fPIC
 	TARGET_NAME := libCoSider.so
 else
 	TARGET_NAME := libCoSider.dll

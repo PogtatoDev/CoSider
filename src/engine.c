@@ -2,6 +2,7 @@
 #include "room.h"
 #include "utils.h"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_filesystem.h>
 #include <SDL2/SDL_render.h>
 #include <stdlib.h>
 #include <string.h>
@@ -210,18 +211,14 @@ void CS_init_window_ctx(
     );
 
     ctx->renderer = SDL_CreateRenderer(ctx->window, -1, SDL_RENDERER_ACCELERATED);
-
     ctx->height = height;
     ctx->width = width;
+    ctx->last_now = SDL_GetPerformanceCounter();
+    ctx->base_path = SDL_GetBasePath();
 
     SDL_RenderSetLogicalSize(ctx->renderer, width, height);
     SDL_RenderSetIntegerScale(ctx->renderer, SDL_TRUE);
     SDL_GetDesktopDisplayMode(-1, &ctx->display_mode);
-
-    ctx->last_now = SDL_GetPerformanceCounter();
-
-    ctx->base_path = (char*)CS_Alloc(128 * sizeof(char));
-    strncpy(ctx->base_path, SDL_GetBasePath(), 128);
 }
 
 void CS_init_room_ctx(CS_RoomContext* ctx, int w, int h, int tile_size) {
