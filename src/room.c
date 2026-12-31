@@ -91,21 +91,21 @@ void CS_read_file(
 */
 
 
-CS_TileMap* CS_create_tilemap(CS_RoomContext* ctx, FILE* room_file) {
+CS_TileMap* CS_create_tilemap(CS_Room* room, FILE* room_file) {
     if (CS_get_header(room_file, CS_HEADER_TILEMAP) == CS_False) {
         printf("nope bruv");
         exit(1);
     }
 
-    int* tiles = CS_Alloc(sizeof(int) * ctx->tile_arr_size);
+    int* tiles = CS_Alloc(sizeof(int) * room->tile_arr_size);
 
-    CS_read_file(room_file, tiles, ctx->tile_arr_size);
+    CS_read_file(room_file, tiles, room->tile_arr_size);
 
     CS_TileMap* tilemap = CS_Alloc(sizeof(CS_TileMap));
-    tilemap->row_size = ctx->w / ctx->tile_size;
-    tilemap->tile_size = ctx->tile_size;
+    tilemap->row_size = room->w / room->tile_size;
+    tilemap->tile_size = room->tile_size;
     tilemap->tiles = tiles;
-    tilemap->tile_arr_size = ctx->tile_arr_size;
+    tilemap->tile_arr_size = room->tile_arr_size;
 
     return tilemap;
 }
@@ -187,11 +187,7 @@ int* CS_create_generic_map(CS_RoomContext* ctx, FILE* room_file, char* header) {
 */
 
 
-CS_Room* CS_CreateRoom(
-        CS_RoomContext* room_ctx,
-        CS_WindowContext* window_ctx,
-        char* filename
-) {
+CS_Room* CS_CreateRoom(CS_WindowContext* window_ctx, char* filename) {
     FILE* room_file = CS_OpenFile(filename, "r");
     CS_Room* room   = CS_Alloc(sizeof(CS_Room));
 
@@ -207,19 +203,18 @@ CS_Room* CS_CreateRoom(
     fgets(line, sizeof(line) / sizeof(line[0]), room_file);
     line[strcspn(line, "\n")] = '\0';
 
-    SDL_DestroyTexture(room_ctx->tileset);
-    room_ctx->tileset = CS_LoadSprite(line, window_ctx);
+    room->tileset = CS_LoadSprite(line, window_ctx);
 
     int buffer[2];
     CS_read_file(room_file, buffer, sizeof(buffer) / sizeof(buffer[0]));
 
-    room_ctx->w = buffer[0];
-    room_ctx->h = buffer[1];
+    room->w = buffer[0];
+    room->h = buffer[1];
 
-    room->tilemap          = CS_create_tilemap      (room_ctx, room_file);
-    room->draw_item_paths  = CS_create_draw_item_map(room_ctx, room_file);
-    room->collision_map    = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_COLLISION);
-    room->entity_templates = CS_create_generic_map  (room_ctx, room_file, CS_HEADER_ENTITY   );
+    room->tilemap          = CS_create_tilemap      (room, room_file);
+    room->draw_item_paths  = CS_create_draw_item_map(room, room_file);
+    room->collision_map    = CS_create_generic_map  (room, room_file, CS_HEADER_COLLISION);
+    room->entity_templates = CS_create_generic_map  (room, room_file, CS_HEADER_ENTITY   );
 
     CS_CloseFile(room_file);
 

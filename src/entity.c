@@ -8,8 +8,8 @@ typedef struct CS_Game CS_Game;
 typedef int CS_EntityID;
 
 int CS_push_inactive(const void* a, const void* b) {
-    const CS_Entity* item1 = (CS_Entity*)a;
-    const CS_Entity* item2 = (CS_Entity*)b;
+    const CS_Entity* item1 = *(CS_Entity**)a;
+    const CS_Entity* item2 = *(CS_Entity**)b;
 
     if (!(item1->flags & CS_ENTITY_ACTIVE) && !(item2->flags & CS_ENTITY_ACTIVE)) return 0;
     if (!(item1->flags & CS_ENTITY_ACTIVE)) return 1;
@@ -101,7 +101,7 @@ CS_EntityID CS_EntityCreate(
 
     SDL_FRect* rect = &CS_DrawPoolGetItemFromID(draw_ctx, draw_item_id)->rect;
     return CS_entity_finalize_creation(
-            &(entity_ctx->entity_pool[idx]),
+            entity_ctx->sorted_pool[idx],
             rect,
             draw_item_id, template->entity_flags,
             template->ready_func, template->update_func, template->owner,

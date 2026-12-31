@@ -45,10 +45,10 @@ void CS_Update(CS_Game* game) {
     for (size_t i = 0; i < game->entity_ctx.active_entities; i++) {
         if (!(game->entity_ctx.sorted_pool[i]->flags & CS_ENTITY_ACTIVE)) continue;
 
-        CS_Entity* current_entity = &game->entity_ctx.entity_pool[i];
+        CS_Entity* current_entity = game->entity_ctx.sorted_pool[i];
 
         if (current_entity->flags & CS_ENTITY_HAS_COLLISION) {
-
+            // collision check wohoho
         }
 
         if (current_entity->update_func) {
@@ -131,16 +131,16 @@ void CS_Draw(CS_Game* game) {
     SDL_SetRenderDrawColor(game->window_ctx.renderer, 0, 0, 0, 255);
     SDL_RenderClear(game->window_ctx.renderer);
 
-    CS_DrawItem* always_on_top_buffer[32];
-    for (int i = 0; i < sizeof(always_on_top_buffer) / sizeof(always_on_top_buffer[0]); i++) {
+    CS_DrawItem** always_on_top_buffer = CS_Alloc(game->draw_ctx.draw_pool_size * sizeof(CS_DrawItem*));
+    for (int i = 0; i < game->draw_ctx.active_draw_items; i++) {
         always_on_top_buffer[i] = NULL;
     }
 
     int always_on_top_buffer_idx = 0;
 
     for (int i = 0; i < game->draw_ctx.active_draw_items; i++) {
-        if (!(game->draw_ctx.draw_pool[i].flags & CS_DRAWITEM_ACTIVE)) continue;
-        CS_DrawItem* current_draw_item = &(game->draw_ctx.draw_pool[i]);
+        if (!(game->draw_ctx.sorted_pool[i]->flags & CS_DRAWITEM_ACTIVE)) continue;
+        CS_DrawItem* current_draw_item = game->draw_ctx.sorted_pool[i];
 
         if (current_draw_item->flags & CS_DRAWITEM_ALWAYS_ON_TOP) {
             always_on_top_buffer[always_on_top_buffer_idx] = current_draw_item;
@@ -151,16 +151,17 @@ void CS_Draw(CS_Game* game) {
         CS_finalize_drawing(current_draw_item, &(game->window_ctx));
     }
 
-    for (int i = 0; i < sizeof(always_on_top_buffer) / sizeof(always_on_top_buffer[0]); i++) {
+    for (int i = 0; i < game->draw_ctx.active_draw_items; i++) {
         if (always_on_top_buffer[i]) {
             CS_finalize_drawing(always_on_top_buffer[i], &(game->window_ctx));
         }
     }
 
+    CS_Free(always_on_top_buffer);
+
     SDL_RenderPresent(game->window_ctx.renderer);
     // w faps!;
 }
-
 
 void CS_init_draw_ctx(CS_DrawContext* ctx, int pool_size) {
     ctx->draw_pool_size = pool_size;
@@ -260,4 +261,12 @@ void CS_InitGame(
 
 void CS_SetTargetFPS(CS_Game* game, int target_fps) {
     game->window_ctx.target_fps = target_fps;
+}
+
+void CS_kill_shit(CS_Game* game) {
+    CS_Free(game->draw_ctx  .  draw_pool);
+    CS_Free(game->entity_ctx.entity_pool);
+
+    CS_Free(&(game->  draw_ctx));
+    CS_Free(&(game->entity_ctx));
 }

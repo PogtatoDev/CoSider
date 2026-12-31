@@ -17,9 +17,9 @@
 CS_Bool CS_get_header(FILE* file, char* header);
 void    CS_read_file (FILE* file, int* output_arr, int arr_size);
 
-CS_TileMap* CS_create_tilemap (CS_RoomContext* ctx, FILE* room_file);
-char** CS_create_draw_item_map(CS_RoomContext* ctx, FILE* room_file);
-int* CS_create_generic_map    (CS_RoomContext* ctx, FILE* room_file, char* header);
+CS_TileMap* CS_create_tilemap (CS_Room* room, FILE* room_file);
+char** CS_create_draw_item_map(CS_Room* room, FILE* room_file);
+int* CS_create_generic_map    (CS_Room* room, FILE* room_file, char* header);
 
 void CS_load_tilemap(
         CS_DrawContext* draw_ctx,

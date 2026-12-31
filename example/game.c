@@ -1,3 +1,4 @@
+#include "room.h"
 #define WINDOW_W 640
 #define WINDOW_H 480
 
@@ -5,15 +6,16 @@
 #include "entity_func_decl.h"
 
 typedef enum {
+    ENTITY_EMPTY,
     ENTITY_PLAYER,
     ENTITY_HI
 } ENTITY_IDX;
 
 CS_EntityTemplate entity_registry[] = {
     [ENTITY_PLAYER] = {
-        .ready_func  = player_ready,
-        .update_func = player_update,
-        .flags       = CS_FLAGS_NONE,
+        .ready_func   = player_ready,
+        .update_func  = player_update,
+        .entity_flags = CS_FLAGS_NONE,
     },
 
     [ENTITY_HI] = { 0 }
@@ -29,6 +31,7 @@ typedef struct {
 
 void player_ready(CS_ENTITY_READY_ARGS) {
     Player* player = (Player*)base->owner;
+    player->id           = base->id;
     player->base_speed   = 50.0;
     player->sprint_speed = 120.0;
 
@@ -40,44 +43,37 @@ void player_update(CS_ENTITY_UPDATE_ARGS) {
     Player* player = (Player*)base->owner;
     float speed;
 
-    if (CS_IsKeyDown(game->keys_now, SDL_SCANCODE_LSHIFT)) speed = player->sprint_speed;
+    if (CS_IsKeyDown(game->window_ctx.keys_now, SDL_SCANCODE_LSHIFT)) speed = player->sprint_speed;
     else speed = player->base_speed;
 
-    if (CS_IsKeyDown(game->keys_now, SDL_SCANCODE_UP   )) base->dest_rect.y -= speed * dt;
-    if (CS_IsKeyDown(game->keys_now, SDL_SCANCODE_DOWN )) base->dest_rect.y += speed * dt;
-    if (CS_IsKeyDown(game->keys_now, SDL_SCANCODE_LEFT )) base->dest_rect.x -= speed * dt;
-    if (CS_IsKeyDown(game->keys_now, SDL_SCANCODE_RIGHT)) base->dest_rect.x += speed * dt;
+    if (CS_IsKeyDown(game->window_ctx.keys_now, SDL_SCANCODE_UP   )) base->dest_rect.y -= speed * dt;
+    if (CS_IsKeyDown(game->window_ctx.keys_now, SDL_SCANCODE_DOWN )) base->dest_rect.y += speed * dt;
+    if (CS_IsKeyDown(game->window_ctx.keys_now, SDL_SCANCODE_LEFT )) base->dest_rect.x -= speed * dt;
+    if (CS_IsKeyDown(game->window_ctx.keys_now, SDL_SCANCODE_RIGHT)) base->dest_rect.x += speed * dt;
 
     CS_Entity* hi_entity     = CS_EntityGetFromID(&(game->entity_ctx), player->hi_id);
     CS_Entity* player_entity = CS_EntityGetFromID(&(game->entity_ctx), player->id);
-
-    if (hi_entity->hitbox.h == player_entity->hitbox.x) {
-        exit(1);
-    }
 }
 
 void game_ready(CS_Game* game) {
-    CS_InitGame(game, WINDOW_W, WINDOW_H, "CoSider test i guess", 256, 64, 20, 0);
-    CS_SetTargetFPS(game, 144);
-
-    entity_registry[ENTITY_PLAYER].sprite = CS_LoadSprite("assets/sprite/hi.png", &(game->window_ctx));
+    CS_InitGame(
+            game,
+            WINDOW_W, WINDOW_H,
+            "CoSider test i guess",
+            256, 64, 20, 144,
+            entity_registry
+    );
 
     Player* player = CS_Alloc(sizeof(Player));
-    CS_EntityID player_entity = CS_Entity(
-            game, &(game->entity_ctx), &(game->draw_ctx),
-            &(SDL_FRect) { .x = 0, .y = 0, .h = 80, .w = 40 },
-            CS_FLAGS_NONE, -1, &entity_registry[ENTITY_PLAYER], player
-    );
+    entity_registry[ENTITY_PLAYER].sprite = CS_LoadSprite("assets/sprite/hi.png", &(game->window_ctx));
+    entity_registry[ENTITY_PLAYER].owner  = player;
 
     entity_registry[ENTITY_HI].sprite = CS_LoadSprite("assets/tileset/tileset.png", &(game->window_ctx));
-    CS_Entity(
-            game, &(game->entity_ctx), &(game->draw_ctx),
-            &(SDL_FRect) { .x = 60, .y = 70, .h = -1, .w = -1},
-            CS_FLAGS_NONE, -1, &entity_registry[ENTITY_HI], NULL
-    );
+
+    CS_CreateRoom(&game->room_ctx, &game->window_ctx, "test_room.room");
 }
 
-int main(void) {
+int main(int argc, char** argv) {
     CS_Game* game = CS_Alloc(sizeof(CS_Game));
     game_ready(game);
 

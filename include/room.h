@@ -24,6 +24,9 @@ typedef struct {
     int* collision_map;
     int* entity_templates;
     char** draw_item_paths;
+
+    int w, h;
+    SDL_Texture* tileset;
 } CS_Room;
 
 typedef struct {
@@ -45,12 +48,7 @@ typedef struct {
     int h;
 } CS_RoomContext;
 
-CS_Room* CS_CreateRoom(
-        CS_RoomContext* room_ctx,
-        CS_WindowContext* window_ctx,
-        char* filename
-);
-
+CS_Room* CS_CreateRoom(CS_WindowContext* window_ctx, char* filename);
 void CS_ChangeRoom    (CS_RoomContext* ctx, CS_Room* next_room);
 
 #endif
